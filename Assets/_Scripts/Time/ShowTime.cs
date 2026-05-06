@@ -1,6 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.UI;
 
 public class ShowTime : MonoBehaviour
@@ -9,9 +7,7 @@ public class ShowTime : MonoBehaviour
     int minute;
     int second;
     int millisecond;
-    // 已经花费的时间 
     float timeSpent = 0.0f;
-    // 显示时间区域的文本 
     private Text textTime;
 
     void Start()

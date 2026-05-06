@@ -1,5 +1,4 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -12,7 +11,6 @@ public class HUD : MonoBehaviour
 
     private void Start()
     {
-        // 画面渐亮动画
         StartCoroutine(shadeCoroutine());
     }
     private IEnumerator shadeCoroutine()

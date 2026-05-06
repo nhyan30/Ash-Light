@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
-using Debug = UnityEngine.Debug;
 
 public class GruzMotherController : EnemyController
 {
@@ -11,8 +8,8 @@ public class GruzMotherController : EnemyController
     private EnemyState currentState;
     private Vector3 destination;
     public Transform[] crashPoints;
-    private bool isDesc;//冲撞顺序,是往左冲还是往右冲,因为冲撞点按顺序上下交错排列
-    private bool isFacingLeft;//是否面朝左
+    private bool isDesc;
+    private bool isFacingLeft;
     private int currentCrashPoint, crashCount, maxCrashCount;
     public float behaveIntervalLeast;
     public float behaveIntervalMost;
@@ -25,12 +22,10 @@ public class GruzMotherController : EnemyController
         get { return _agent != null ? _agent : _agent = GetComponent<PolyNavAgent>(); }
     }
     private PolyNavAgent _agent;
-    //敌人状态枚举变量
     public enum EnemyState 
     {
         SLEEP, FLY, ATTACK_READY, ATTACK_PATHFINDING, ATTACK, CRASH, DEAD,
     }
-    // Start is called before the first frame update
     void Start()
     {
         _playerTransform = GameObject.FindGameObjectWithTag("Player").transform;
@@ -68,7 +63,6 @@ public class GruzMotherController : EnemyController
             // if(currentState == EnemyState.SLEEP && Math.Abs(_playerTransform.position.x - _transform.position.x) <= 1) {
             //     SwitchState(EnemyState.FLY);
             // }
-            //可能因为玩家动了,boss也要改变方向
             if(currentState == EnemyState.FLY) {
                 if(_transform.localScale.x < 0) {
                     isFacingLeft = true;
@@ -199,23 +193,17 @@ public class GruzMotherController : EnemyController
             }
         }
 
-        // 冲撞次数归零
         crashCount = 0;
-        // 冲撞计数
         crashCount++;
-        // 设定目的地
         agent.SetDestination(crashPoints[currentCrashPoint].position);
         agent.maxSpeed = 50;
         
-        // 根据角色横轴相对方位，决定冲撞顺序
         if (_playerTransform.position.x > _transform.position.x)
         {
-            //往右冲,往大的冲撞点冲
             isDesc = false;
         }
         else
         {
-            //往左冲
             isDesc = true;
         }
     }
@@ -235,7 +223,6 @@ public class GruzMotherController : EnemyController
             SwitchState(EnemyState.FLY);
             return;
         }
-        // 根据顺序或倒序决定下次冲撞点
         if (isDesc)
         {
             currentCrashPoint--;

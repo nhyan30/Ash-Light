@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class GunnerController : EnemyController
@@ -17,7 +16,6 @@ public class GunnerController : EnemyController
     private Animator _animator;
     private SpriteRenderer _spriteRenderer;
 
-    // Start is called before the first frame update
     void Start()
     {
         _playerTransform = GlobalController.Instance.player.GetComponent<Transform>();
@@ -33,7 +31,6 @@ public class GunnerController : EnemyController
         _currentState = new Idle();
     }
 
-    // Update is called once per frame
     void Update()
     {
         // update distance between player and enemy

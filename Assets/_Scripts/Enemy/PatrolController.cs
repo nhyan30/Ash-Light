@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class PatrolController : EnemyController
@@ -20,7 +19,6 @@ public class PatrolController : EnemyController
     private Animator _animator;
     private SpriteRenderer _spriteRenderer;
 
-    // Start is called before the first frame update
     void Start()
     {
         _playerTransform = GlobalController.Instance.player.GetComponent<Transform>();
@@ -35,7 +33,6 @@ public class PatrolController : EnemyController
         _isMovable = true;
     }
 
-    // Update is called once per frame
     void Update()
     {
         // update distance between player and enemy

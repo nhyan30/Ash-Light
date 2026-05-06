@@ -1,6 +1,4 @@
 ﻿using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class MovingTrap : Trap
@@ -14,14 +12,12 @@ public class MovingTrap : Trap
 
     private Transform _transform;
 
-    // Start is called before the first frame update
     void Start()
     {
         _transform = gameObject.GetComponent<Transform>();
         basePosition = _transform.position;
     }
 
-    // Update is called once per frame
     void Update()
     {
         float newOffset = movingOffset + Time.deltaTime * movingSpeed;
