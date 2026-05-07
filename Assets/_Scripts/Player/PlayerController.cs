@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public class PlayerController : MonoBehaviour
 {
     public int health;
+    public int maxHealth = 5;
     public float moveSpeed;
     public float jumpSpeed;
     public int jumpLeft;
@@ -492,7 +493,7 @@ public class PlayerController : MonoBehaviour
         float radius = 0.6f;
 
         float distance = 1.5f;
-        LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile");
+        LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree");
 
         RaycastHit2D[] hitRecList = Physics2D.CircleCastAll(origin, radius, detectDirection, distance, layerMask);
 
@@ -526,7 +527,12 @@ public class PlayerController : MonoBehaviour
             {
                 Destroy(obj);
             }
-            
+            else if (layerName == "Tree")
+            {
+                RedTree tree = obj.GetComponent<RedTree>();
+                if (tree != null)
+                    tree.onHit();
+            }
         }
 
         if (hitRecList.Length > 0)
@@ -542,5 +548,32 @@ public class PlayerController : MonoBehaviour
         _isAttackable = false;
         yield return new WaitForSeconds(attackInterval);
         _isAttackable = true;
+    }
+
+    /// <summary>Restore <paramref name="amount"/> HP (capped at maxHealth).</summary>
+    public void heal(int amount)
+    {
+        if (health <= 0) return;                      // can't heal while dead
+        health = Math.Min(health + amount, maxHealth);
+    }
+
+    /// <summary>Red Power — fully restore health one by one.</summary>
+    public void healFullAnimated()
+    {
+        if (health <= 0 || health >= maxHealth) return;
+        StartCoroutine(healFullCoroutine());
+    }
+
+    private IEnumerator healFullCoroutine()
+    {
+        int targetHealth = maxHealth;
+
+        // Fill health one by one
+        while (health < targetHealth)
+        {
+            health++;
+            // Pause before filling the next heart
+            yield return new WaitForSeconds(0.2f);
+        }
     }
 }

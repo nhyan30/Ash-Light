@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections;
+using UnityEngine;
 using UnityEngine.UI;
 
 public class HealthDisplay : MonoBehaviour
@@ -31,14 +32,23 @@ public class HealthDisplay : MonoBehaviour
     void Update()
     {
         int healthRemain = playerController.health;
-        for (int i = 0; i < healthRemain; ++i)
-        {
-            _hearts[i].sprite = healthFull;
-        }
 
-        for (int i = healthRemain; i < 5; ++i)
-        {
+        for (int i = 0; i < Mathf.Min(healthRemain, _hearts.Length); ++i)
+            _hearts[i].sprite = healthFull;
+
+        for (int i = Mathf.Min(healthRemain, _hearts.Length); i < _hearts.Length; ++i)
             _hearts[i].sprite = healthEmpty;
-        }
+    }
+
+    public void StartRedPowerAnimation()
+    {
+        StartCoroutine(RedPowerAnimationCoroutine());
+    }
+
+    private IEnumerator RedPowerAnimationCoroutine()
+    {
+        //yield return new WaitForSeconds(.5f);
+        playerController.healFullAnimated();
+        yield break;
     }
 }
