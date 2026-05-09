@@ -900,6 +900,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 193385764296622243, guid: 3f189b4e844dd4c15bacde99d721494d,
         type: 3}
+      propertyPath: m_Range
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 193385764296622243, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
       propertyPath: m_Shadows.m_Type
       value: 0
       objectReference: {fileID: 0}

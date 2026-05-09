@@ -32,6 +32,12 @@ public class PlayerController : MonoBehaviour
     public GameObject attackForwardEffect;
     public GameObject attackDownEffect;
 
+    [Header("Light Power")]
+    public int lightCharge = 0;
+    public int maxLightCharge = 3;
+    public float lightCooldown = 1.0f;
+    private bool _isLightUsable = true;
+
     private bool _isGrounded;
     private bool _isClimb;
     private bool _isSprintable;
@@ -49,7 +55,8 @@ public class PlayerController : MonoBehaviour
     private SpriteRenderer _spriteRenderer;
     private BoxCollider2D _boxCollider;
 
-    private void Start() {
+    private void Start()
+    {
         _isInputEnabled = true;
         _isSprintReset = true;
         _isAttackable = true;
@@ -71,6 +78,7 @@ public class PlayerController : MonoBehaviour
             fallControl();
             sprintControl();
             attackControl();
+            lightControl(); // Added Light Control
         }
     }
 
@@ -179,7 +187,7 @@ public class PlayerController : MonoBehaviour
             _isClimb = false;
             _isSprintable = true;
         }
-        else if(_isClimb)
+        else if (_isClimb)
         {
             // one remaining jump chance after climbing
             jumpLeft = 1;
@@ -255,7 +263,8 @@ public class PlayerController : MonoBehaviour
         {
             _isFalling = true;
             fall();
-        } else
+        }
+        else
         {
             _isFalling = false;
         }
@@ -271,6 +280,14 @@ public class PlayerController : MonoBehaviour
     {
         if (Input.GetKeyDown(KeyCode.J) && !_isClimb && _isAttackable)
             attack();
+    }
+
+    private void lightControl()
+    {
+        if (Input.GetKeyDown(KeyCode.U) && _isLightUsable && lightCharge >= maxLightCharge)
+        {
+            UseLightPower();
+        }
     }
 
     private void die()
@@ -346,7 +363,7 @@ public class PlayerController : MonoBehaviour
         if (jumpLeft == 0)
         {
             _animator.SetTrigger("IsJumpSecond");
-        } 
+        }
         else if (jumpLeft == 1)
         {
             if (!_isGrounded)
@@ -486,7 +503,7 @@ public class PlayerController : MonoBehaviour
         StartCoroutine(attackCoroutine(attackDownEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackDownRecoil));
     }
 
-    private IEnumerator attackCoroutine(GameObject attackEffect,float effectDelay, float attackInterval, Vector2 detectDirection, Vector2 attackRecoil)
+    private IEnumerator attackCoroutine(GameObject attackEffect, float effectDelay, float attackInterval, Vector2 detectDirection, Vector2 attackRecoil)
     {
         Vector2 origin = _transform.position;
 
@@ -502,25 +519,28 @@ public class PlayerController : MonoBehaviour
             GameObject obj = hitRec.collider.gameObject;
 
             string layerName = LayerMask.LayerToName(obj.layer);
-            
-           
+
+
             if (layerName == "Switch")
             {
                 Switch swithComponent = obj.GetComponent<Switch>();
                 if (swithComponent != null)
                     swithComponent.turnOn();
-            } 
+            }
             else if (layerName == "Enemy")
             {
                 EnemyController enemyController = obj.GetComponent<EnemyController>();
-                if (enemyController != null) {
+                if (enemyController != null)
+                {
                     enemyController.hurt(1);
+                    AddLightCharge(); // Charge light on hit
                 }
                 else
                 {
                     Debug.Log(obj);
                     Move enemy = (Move)obj.GetComponentInParent<Move>();
                     enemy.hurt(1);
+                    AddLightCharge(); // Charge light on hit
                 };
             }
             else if (layerName == "Projectile")
@@ -575,5 +595,44 @@ public class PlayerController : MonoBehaviour
             // Pause before filling the next heart
             yield return new WaitForSeconds(0.2f);
         }
+    }
+
+    /* ############### LIGHT POWER METHODS ############### */
+
+    public void AddLightCharge()
+    {
+        if (lightCharge < maxLightCharge)
+        {
+            lightCharge++;
+
+            // Update HUD
+            LightBarController lightBar = FindObjectOfType<LightBarController>();
+            if (lightBar != null)
+                lightBar.UpdateLightBar(lightCharge);
+        }
+    }
+
+    private void UseLightPower()
+    {
+        lightCharge = 0;
+        _isLightUsable = false;
+
+        // Reset World Light Intensity to 1
+        WorldLightController worldLight = FindObjectOfType<WorldLightController>();
+        if (worldLight != null)
+            worldLight.ResetLight();
+
+        // Update HUD
+        LightBarController lightBar = FindObjectOfType<LightBarController>();
+        if (lightBar != null)
+            lightBar.UpdateLightBar(lightCharge);
+
+        StartCoroutine(LightCooldownCoroutine());
+    }
+
+    private IEnumerator LightCooldownCoroutine()
+    {
+        yield return new WaitForSeconds(lightCooldown);
+        _isLightUsable = true;
     }
 }
