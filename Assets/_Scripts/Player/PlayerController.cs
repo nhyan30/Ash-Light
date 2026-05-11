@@ -38,11 +38,14 @@ public class PlayerController : MonoBehaviour
     public float lightCooldown = 1.0f;
     private bool _isLightUsable = true;
 
+    [Header("Interaction")]
+    public Lamp nearbyLamp = null; // The lamp registers itself here
+
     private bool _isGrounded;
     private bool _isClimb;
     private bool _isSprintable;
     private bool _isSprintReset;
-    private bool _isInputEnabled;
+    internal bool _isInputEnabled;
     private bool _isFalling;
     private bool _isAttackable;
 
@@ -50,7 +53,7 @@ public class PlayerController : MonoBehaviour
     private float _attackEffectLifeTime = 0.05f;
 
     private Animator _animator;
-    private Rigidbody2D _rigidbody;
+    internal Rigidbody2D _rigidbody;
     private Transform _transform;
     private SpriteRenderer _spriteRenderer;
     private BoxCollider2D _boxCollider;
@@ -78,13 +81,12 @@ public class PlayerController : MonoBehaviour
             fallControl();
             sprintControl();
             attackControl();
-            lightControl(); // Added Light Control
+            InteractionControl(); // Replaced lightControl
         }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        // enter climb state
         if (collision.collider.tag == "Wall" && !_isGrounded)
         {
             _rigidbody.gravityScale = 0;
@@ -122,19 +124,15 @@ public class PlayerController : MonoBehaviour
             return;
         }
 
-        // enter invulnerable state
         _animator.SetTrigger("IsHurt");
 
-        // stop player movement
         Vector2 newVelocity;
         newVelocity.x = 0;
         newVelocity.y = 0;
         _rigidbody.linearVelocity = newVelocity;
 
-        // visual effect
         _spriteRenderer.color = invulnerableColor;
 
-        // death recoil
         Vector2 newForce;
         newForce.x = -_transform.localScale.x * hurtRecoil.x;
         newForce.y = hurtRecoil.y;
@@ -156,7 +154,6 @@ public class PlayerController : MonoBehaviour
 
     private void OnCollisionExit2D(Collision2D collision)
     {
-        // exit climb state
         if (collision.collider.tag == "Wall")
         {
             _isClimb = false;
@@ -189,17 +186,14 @@ public class PlayerController : MonoBehaviour
         }
         else if (_isClimb)
         {
-            // one remaining jump chance after climbing
             jumpLeft = 1;
         }
     }
 
     private void move()
     {
-        // calculate movement
         float horizontalMovement = Input.GetAxis("Horizontal") * moveSpeed;
 
-        // set velocity
         Vector2 newVelocity;
         newVelocity.x = horizontalMovement;
         newVelocity.y = _rigidbody.linearVelocity.y;
@@ -207,12 +201,10 @@ public class PlayerController : MonoBehaviour
 
         if (!_isClimb)
         {
-            // the sprite itself is inversed 
             float moveDirection = -transform.localScale.x * horizontalMovement;
 
             if (moveDirection < 0)
             {
-                // flip player sprite
                 Vector3 newScale;
                 newScale.x = horizontalMovement < 0 ? 1 : -1;
                 newScale.y = 1;
@@ -222,18 +214,15 @@ public class PlayerController : MonoBehaviour
 
                 if (_isGrounded)
                 {
-                    // turn back animation
                     _animator.SetTrigger("IsRotate");
                 }
             }
             else if (moveDirection > 0)
             {
-                // move forward
                 _animator.SetBool("IsRun", true);
             }
         }
 
-        // stop
         if (Input.GetAxis("Horizontal") == 0)
         {
             _animator.SetTrigger("stopTrigger");
@@ -282,11 +271,21 @@ public class PlayerController : MonoBehaviour
             attack();
     }
 
-    private void lightControl()
+    private void InteractionControl()
     {
-        if (Input.GetKeyDown(KeyCode.U) && _isLightUsable && lightCharge >= maxLightCharge)
+        // Don't process interaction if dialogue is already active
+        if (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive) return;
+
+        if (Input.GetKeyDown(KeyCode.U) && _isLightUsable)
         {
-            UseLightPower();
+            if (nearbyLamp != null && lightCharge >= maxLightCharge)
+            {
+                StartLampDialogue();
+            }
+            else if (lightCharge >= maxLightCharge)
+            {
+                UseLightPower();
+            }
         }
     }
 
@@ -296,16 +295,13 @@ public class PlayerController : MonoBehaviour
 
         _isInputEnabled = false;
 
-        // stop player movement
         Vector2 newVelocity;
         newVelocity.x = 0;
         newVelocity.y = 0;
         _rigidbody.linearVelocity = newVelocity;
 
-        // visual effect
         _spriteRenderer.color = invulnerableColor;
 
-        // death recoil
         Vector2 newForce;
         newForce.x = -_transform.localScale.x * deathRecoil.x;
         newForce.y = deathRecoil.y;
@@ -319,7 +315,6 @@ public class PlayerController : MonoBehaviour
         var material = _boxCollider.sharedMaterial;
         material.bounciness = 0.3f;
         material.friction = 0.3f;
-        // unity bug, need to disable and then enable to make it work
         _boxCollider.enabled = false;
         _boxCollider.enabled = true;
 
@@ -335,10 +330,8 @@ public class PlayerController : MonoBehaviour
     private bool checkGrounded()
     {
         Vector2 origin = _transform.position;
-
         float radius = 0.2f;
 
-        // detect downwards
         Vector2 direction;
         direction.x = 0;
         direction.y = -1;
@@ -391,10 +384,8 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(delay);
 
         _isInputEnabled = true;
-
         _animator.ResetTrigger("IsClimbJump");
 
-        // jump to the opposite direction
         Vector3 newScale;
         newScale.x = -transform.localScale.x;
         newScale.y = 1;
@@ -414,7 +405,6 @@ public class PlayerController : MonoBehaviour
 
     private void sprint()
     {
-        // reject input during sprinting
         _isInputEnabled = false;
         _isSprintable = false;
         _isSprintReset = false;
@@ -427,7 +417,6 @@ public class PlayerController : MonoBehaviour
 
         if (_isClimb)
         {
-            // sprint to the opposite direction
             Vector3 newScale;
             newScale.x = -transform.localScale.x;
             newScale.y = 1;
@@ -508,7 +497,6 @@ public class PlayerController : MonoBehaviour
         Vector2 origin = _transform.position;
 
         float radius = 0.6f;
-
         float distance = 1.5f;
         LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree");
 
@@ -517,9 +505,7 @@ public class PlayerController : MonoBehaviour
         foreach (RaycastHit2D hitRec in hitRecList)
         {
             GameObject obj = hitRec.collider.gameObject;
-
             string layerName = LayerMask.LayerToName(obj.layer);
-
 
             if (layerName == "Switch")
             {
@@ -533,14 +519,14 @@ public class PlayerController : MonoBehaviour
                 if (enemyController != null)
                 {
                     enemyController.hurt(1);
-                    AddLightCharge(); // Charge light on hit
+                    AddLightCharge();
                 }
                 else
                 {
                     Debug.Log(obj);
                     Move enemy = (Move)obj.GetComponentInParent<Move>();
                     enemy.hurt(1);
-                    AddLightCharge(); // Charge light on hit
+                    AddLightCharge();
                 };
             }
             else if (layerName == "Projectile")
@@ -561,23 +547,19 @@ public class PlayerController : MonoBehaviour
         }
 
         yield return new WaitForSeconds(effectDelay);
-
         attackEffect.SetActive(false);
 
-        // attack cool down
         _isAttackable = false;
         yield return new WaitForSeconds(attackInterval);
         _isAttackable = true;
     }
 
-    /// <summary>Restore <paramref name="amount"/> HP (capped at maxHealth).</summary>
     public void heal(int amount)
     {
-        if (health <= 0) return;                      // can't heal while dead
+        if (health <= 0) return;
         health = Math.Min(health + amount, maxHealth);
     }
 
-    /// <summary>Red Power — fully restore health one by one.</summary>
     public void healFullAnimated()
     {
         if (health <= 0 || health >= maxHealth) return;
@@ -587,25 +569,20 @@ public class PlayerController : MonoBehaviour
     private IEnumerator healFullCoroutine()
     {
         int targetHealth = maxHealth;
-
-        // Fill health one by one
         while (health < targetHealth)
         {
             health++;
-            // Pause before filling the next heart
             yield return new WaitForSeconds(0.2f);
         }
     }
 
-    /* ############### LIGHT POWER METHODS ############### */
+    /* ############### LIGHT & DIALOGUE METHODS ############### */
 
     public void AddLightCharge()
     {
         if (lightCharge < maxLightCharge)
         {
             lightCharge++;
-
-            // Update HUD
             LightBarController lightBar = FindObjectOfType<LightBarController>();
             if (lightBar != null)
                 lightBar.UpdateLightBar(lightCharge);
@@ -617,15 +594,38 @@ public class PlayerController : MonoBehaviour
         lightCharge = 0;
         _isLightUsable = false;
 
-        // Reset World Light Intensity to 1
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
         if (worldLight != null)
             worldLight.ResetLight();
 
-        // Update HUD
         LightBarController lightBar = FindObjectOfType<LightBarController>();
         if (lightBar != null)
             lightBar.UpdateLightBar(lightCharge);
+
+        StartCoroutine(LightCooldownCoroutine());
+    }
+
+    private void StartLampDialogue()
+    {
+        lightCharge = 0;
+        _isLightUsable = false;
+
+        WorldLightController worldLight = FindObjectOfType<WorldLightController>();
+        if (worldLight != null)
+            worldLight.ResetLight();
+
+        LightBarController lightBar = FindObjectOfType<LightBarController>();
+        if (lightBar != null)
+            lightBar.UpdateLightBar(lightCharge);
+
+        if (nearbyLamp != null)
+        {
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.StartDialogue(nearbyLamp.dialogueLines);
+            }
+            nearbyLamp.HideInteractText();
+        }
 
         StartCoroutine(LightCooldownCoroutine());
     }
