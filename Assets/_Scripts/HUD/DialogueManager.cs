@@ -2,6 +2,8 @@
 using TMPro;
 using UnityEngine;
 using RTLTMPro;
+using DG.Tweening;
+using UnityEngine.Events;
 
 // Data structure for the Lamp's dialogue lines
 [System.Serializable]
@@ -16,10 +18,16 @@ public class DialogueManager : MonoBehaviour
     public static DialogueManager Instance;
 
     [Header("UI References")]
-    public GameObject dialoguePanel;       // The background panel
-    public TextMeshProUGUI englishText;               // UI Text for English
-    public RTLTextMeshPro arabicText;                // UI Text for Arabic
-    public TextMeshProUGUI continuePrompt;            // "Press U to continue" text
+    public CanvasGroup dialogueCanvasGroup;       // The background panel's CanvasGroup
+    public TextMeshProUGUI englishText;           // UI Text for English
+    public RTLTextMeshPro arabicText;             // UI Text for Arabic
+    public TextMeshProUGUI continuePrompt;        // "Press U to continue" text
+
+    [Header("HUD References")]
+    public CanvasGroup healthHudCanvasGroup;      // The health HUD's CanvasGroup
+
+    [Header("Fade Settings")]
+    public float fadeDuration = 0.5f;
 
     [Header("Typewriter Settings")]
     public float typingSpeed = 0.04f;
@@ -43,7 +51,11 @@ public class DialogueManager : MonoBehaviour
     void Start()
     {
         _playerController = GlobalController.Instance.player.GetComponent<PlayerController>();
-        dialoguePanel.SetActive(false);
+
+        // Ensure dialogue starts fully hidden and non-interactable
+        dialogueCanvasGroup.alpha = 0f;
+        dialogueCanvasGroup.interactable = false;
+        dialogueCanvasGroup.blocksRaycasts = false;
         continuePrompt.gameObject.SetActive(false);
     }
 
@@ -57,7 +69,7 @@ public class DialogueManager : MonoBehaviour
             if (_isTyping)
             {
                 // Skip typing animation and show full line instantly
-                StopAllCoroutines();
+                //StopAllCoroutines();
                 englishText.text = _currentEnglishLine;
                 arabicText.SetText(_currentArabicLine);
                 _isTyping = false;
@@ -87,9 +99,12 @@ public class DialogueManager : MonoBehaviour
 
         // Freeze player movement
         _playerController._isInputEnabled = false;
-        _playerController._rigidbody.linearVelocity = Vector2.zero;
 
-        dialoguePanel.SetActive(true);
+
+        // Fade In Dialogue, Fade Out Health HUD
+        Fade(dialogueCanvasGroup, true);
+        Fade(healthHudCanvasGroup, false);
+
         StartCoroutine(DisplayLine(_currentLines[_currentLineIndex]));
     }
 
@@ -124,10 +139,7 @@ public class DialogueManager : MonoBehaviour
             if (arIdx < _currentArabicLine.Length)
             {
                 currentArabic += _currentArabicLine[arIdx];
-
-                // Important: use SetText for RTL
                 arabicText.SetText(currentArabic);
-
                 arIdx++;
             }
 
@@ -141,9 +153,29 @@ public class DialogueManager : MonoBehaviour
     private void EndDialogue()
     {
         isDialogueActive = false;
-        dialoguePanel.SetActive(false);
 
         // Unfreeze player
         _playerController._isInputEnabled = true;
+
+        // Fade Out Dialogue, Fade In Health HUD
+        Fade(dialogueCanvasGroup, false);
+        Fade(healthHudCanvasGroup, true);
+    }
+
+    public void Fade(CanvasGroup canvasGroup, bool visible, UnityAction callback = null)
+    {
+        canvasGroup.blocksRaycasts = false;
+        canvasGroup.interactable = false;
+
+        canvasGroup.DOFade(visible ? 1 : 0, fadeDuration).SetEase(Ease.InOutQuad)
+            .OnComplete(() =>
+            {
+                if (visible)
+                {
+                    canvasGroup.blocksRaycasts = true;
+                    canvasGroup.interactable = true;
+                }
+                callback?.Invoke();
+            });
     }
 }

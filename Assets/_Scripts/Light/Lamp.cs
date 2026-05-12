@@ -4,8 +4,8 @@ public class Lamp : MonoBehaviour
 {
     [Header("Interaction Settings")]
     public float interactRadius = 2f;
-    public GameObject interactText; // Drag your "Interact" Text/Sprite here
-    public DialogueLine[] dialogueLines; // Set your English/Arabic texts here
+    public GameObject interactText;
+    public DialogueLine[] dialogueLines;
 
     private Transform _playerTransform;
     private PlayerController _playerController;
@@ -21,12 +21,10 @@ public class Lamp : MonoBehaviour
 
     void Update()
     {
-        // Don't update proximity text if the dialogue is already playing
         if (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive) return;
 
         float distance = Vector2.Distance(transform.position, _playerTransform.position);
 
-        // Check if player is close enough AND has full light charge
         if (distance <= interactRadius && _playerController.lightCharge >= _playerController.maxLightCharge)
         {
             _playerController.nearbyLamp = this;
@@ -35,7 +33,6 @@ public class Lamp : MonoBehaviour
         }
         else
         {
-            // Un-register if player walks away
             if (_playerController.nearbyLamp == this)
             {
                 _playerController.nearbyLamp = null;

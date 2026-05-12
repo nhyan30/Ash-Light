@@ -5743,8 +5743,8 @@ MonoBehaviour:
   dialogueLines:
   - englishText: If you want peace, prepare for war
     arabicText: "\uFE8F\uFEAE\uFEA4\uFEE0\uFEDF \uFEAA\uFECC\uFE98\uFEB3\uFE8E\uFED3
-      ,\uFEE1\uFEFC\uFEB4\uFEDF\uFE8D \uFEAA\uFBFE\uFEAE\uFE97 \uFE96\uFEE8\uFEDB
-      \uFE8D\uFEAB\uFE8D"
+      \u060C\uFEE1\uFEFC\uFEB4\uFEDF\uFE8D \uFEAA\uFBFE\uFEAE\uFE97 \uFE96\uFEE8\uFEDB
+      \uFE8D\uFEAB\uFE87"
 --- !u!1 &378051142
 GameObject:
   m_ObjectHideFlags: 0
