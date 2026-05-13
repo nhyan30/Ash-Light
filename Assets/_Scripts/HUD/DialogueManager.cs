@@ -100,7 +100,6 @@ public class DialogueManager : MonoBehaviour
         // Freeze player movement
         _playerController._isInputEnabled = false;
 
-
         // Fade In Dialogue, Fade Out Health HUD
         Fade(dialogueCanvasGroup, true);
         Fade(healthHudCanvasGroup, false);
