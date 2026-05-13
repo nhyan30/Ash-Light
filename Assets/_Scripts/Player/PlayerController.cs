@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 
 public class PlayerController : MonoBehaviour
@@ -39,7 +40,7 @@ public class PlayerController : MonoBehaviour
     private bool _isLightUsable = true;
 
     [Header("Interaction")]
-    public Lamp nearbyLamp = null; // The lamp registers itself here
+    public Lamp nearbyLamp = null;
 
     private bool _isGrounded;
     private bool _isClimb;
@@ -48,6 +49,7 @@ public class PlayerController : MonoBehaviour
     internal bool _isInputEnabled;
     private bool _isFalling;
     private bool _isAttackable;
+    internal bool isMovementFrozen = false;
 
     private float _climbJumpDelay = 0.2f;
     private float _attackEffectLifeTime = 0.05f;
@@ -57,6 +59,62 @@ public class PlayerController : MonoBehaviour
     private Transform _transform;
     private SpriteRenderer _spriteRenderer;
     private BoxCollider2D _boxCollider;
+
+    [Header("New Input System Actions")]
+    public InputAction moveAction;
+    public InputAction jumpAction;
+    public InputAction sprintAction;
+    public InputAction attackAction;
+    public InputAction interactAction;
+
+    private void SetupInput()
+    {
+        moveAction = new InputAction("Move", binding: "<Gamepad>/leftStick");
+        moveAction.AddCompositeBinding("2DVector")
+            .With("Up", "<Keyboard>/w")
+            .With("Down", "<Keyboard>/s")
+            .With("Left", "<Keyboard>/a")
+            .With("Right", "<Keyboard>/d")
+            .With("Up", "<Keyboard>/upArrow")
+            .With("Down", "<Keyboard>/downArrow")
+            .With("Left", "<Keyboard>/leftArrow")
+            .With("Right", "<Keyboard>/rightArrow");
+
+        jumpAction = new InputAction("Jump", binding: "<Keyboard>/space");
+        jumpAction.AddBinding("<Gamepad>/buttonSouth"); // A on Xbox
+
+        sprintAction = new InputAction("Sprint", binding: "<Keyboard>/k");
+        sprintAction.AddBinding("<Gamepad>/buttonEast"); // B on Xbox
+
+        attackAction = new InputAction("Attack", binding: "<Keyboard>/j");
+        attackAction.AddBinding("<Gamepad>/buttonWest"); // X on Xbox
+
+        interactAction = new InputAction("Interact", binding: "<Keyboard>/u");
+        interactAction.AddBinding("<Gamepad>/buttonNorth"); // Y on Xbox
+    }
+
+    private void Awake()
+    {
+        SetupInput();
+    }
+
+    private void OnEnable()
+    {
+        moveAction.Enable();
+        jumpAction.Enable();
+        sprintAction.Enable();
+        attackAction.Enable();
+        interactAction.Enable();
+    }
+
+    private void OnDisable()
+    {
+        moveAction.Disable();
+        jumpAction.Disable();
+        sprintAction.Disable();
+        attackAction.Disable();
+        interactAction.Disable();
+    }
 
     private void Start()
     {
@@ -81,7 +139,7 @@ public class PlayerController : MonoBehaviour
             fallControl();
             sprintControl();
             attackControl();
-            InteractionControl(); // Replaced lightControl
+            InteractionControl();
         }
     }
 
@@ -90,16 +148,13 @@ public class PlayerController : MonoBehaviour
         if (collision.collider.tag == "Wall" && !_isGrounded)
         {
             _rigidbody.gravityScale = 0;
-
             Vector2 newVelocity;
             newVelocity.x = 0;
             newVelocity.y = -2;
-
             _rigidbody.linearVelocity = newVelocity;
 
             _isClimb = true;
             _animator.SetBool("IsClimb", true);
-
             _isSprintable = true;
         }
     }
@@ -115,20 +170,13 @@ public class PlayerController : MonoBehaviour
     public void hurt(int damage)
     {
         gameObject.layer = LayerMask.NameToLayer("PlayerInvulnerable");
-
         health = Math.Max(health - damage, 0);
 
-        if (health == 0)
-        {
-            die();
-            return;
-        }
+        if (health == 0) { die(); return; }
 
         _animator.SetTrigger("IsHurt");
-
         Vector2 newVelocity;
-        newVelocity.x = 0;
-        newVelocity.y = 0;
+        newVelocity.x = 0; newVelocity.y = 0;
         _rigidbody.linearVelocity = newVelocity;
 
         _spriteRenderer.color = invulnerableColor;
@@ -139,7 +187,6 @@ public class PlayerController : MonoBehaviour
         _rigidbody.AddForce(newForce, ForceMode2D.Impulse);
 
         _isInputEnabled = false;
-
         StartCoroutine(recoverFromHurtCoroutine());
     }
 
@@ -158,7 +205,6 @@ public class PlayerController : MonoBehaviour
         {
             _isClimb = false;
             _animator.SetBool("IsClimb", false);
-
             _rigidbody.gravityScale = 1;
         }
     }
@@ -179,7 +225,6 @@ public class PlayerController : MonoBehaviour
             _animator.ResetTrigger("IsJumpFirst");
             _animator.ResetTrigger("IsJumpSecond");
             _animator.SetBool("IsDown", false);
-
             jumpLeft = 2;
             _isClimb = false;
             _isSprintable = true;
@@ -192,7 +237,8 @@ public class PlayerController : MonoBehaviour
 
     private void move()
     {
-        float horizontalMovement = Input.GetAxis("Horizontal") * moveSpeed;
+        Vector2 moveInput = moveAction.ReadValue<Vector2>();
+        float horizontalMovement = moveInput.x * moveSpeed;
 
         Vector2 newVelocity;
         newVelocity.x = horizontalMovement;
@@ -207,15 +253,10 @@ public class PlayerController : MonoBehaviour
             {
                 Vector3 newScale;
                 newScale.x = horizontalMovement < 0 ? 1 : -1;
-                newScale.y = 1;
-                newScale.z = 1;
-
+                newScale.y = 1; newScale.z = 1;
                 transform.localScale = newScale;
 
-                if (_isGrounded)
-                {
-                    _animator.SetTrigger("IsRotate");
-                }
+                if (_isGrounded) _animator.SetTrigger("IsRotate");
             }
             else if (moveDirection > 0)
             {
@@ -223,7 +264,8 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        if (Input.GetAxis("Horizontal") == 0)
+        // Deadzone check to stop animation when stick is barely moved
+        if (Mathf.Abs(moveInput.x) < 0.1f)
         {
             _animator.SetTrigger("stopTrigger");
             _animator.ResetTrigger("IsRotate");
@@ -237,18 +279,15 @@ public class PlayerController : MonoBehaviour
 
     private void jumpControl()
     {
-        if (!Input.GetButtonDown("Jump"))
-            return;
+        if (!jumpAction.WasPressedThisFrame()) return;
 
-        if (_isClimb)
-            climbJump();
-        else if (jumpLeft > 0)
-            jump();
+        if (_isClimb) climbJump();
+        else if (jumpLeft > 0) jump();
     }
 
     private void fallControl()
     {
-        if (Input.GetButtonUp("Jump") && !_isClimb)
+        if (jumpAction.WasReleasedThisFrame() && !_isClimb)
         {
             _isFalling = true;
             fall();
@@ -261,43 +300,36 @@ public class PlayerController : MonoBehaviour
 
     private void sprintControl()
     {
-        if (Input.GetKeyDown(KeyCode.K) && _isSprintable && _isSprintReset)
+        if (sprintAction.WasPressedThisFrame() && _isSprintable && _isSprintReset)
             sprint();
     }
 
     private void attackControl()
     {
-        if (Input.GetKeyDown(KeyCode.J) && !_isClimb && _isAttackable)
+        if (attackAction.WasPressedThisFrame() && !_isClimb && _isAttackable)
             attack();
     }
 
     private void InteractionControl()
     {
-        // Don't process interaction if dialogue is already active
         if (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive) return;
 
-        if (Input.GetKeyDown(KeyCode.U) && _isLightUsable)
+        if (interactAction.WasPressedThisFrame() && _isLightUsable)
         {
             if (nearbyLamp != null && lightCharge >= maxLightCharge)
-            {
                 StartLampDialogue();
-            }
             else if (lightCharge >= maxLightCharge)
-            {
                 UseLightPower();
-            }
         }
     }
 
     private void die()
     {
         _animator.SetTrigger("IsDead");
-
         _isInputEnabled = false;
 
         Vector2 newVelocity;
-        newVelocity.x = 0;
-        newVelocity.y = 0;
+        newVelocity.x = 0; newVelocity.y = 0;
         _rigidbody.linearVelocity = newVelocity;
 
         _spriteRenderer.color = invulnerableColor;
@@ -313,15 +345,12 @@ public class PlayerController : MonoBehaviour
     private IEnumerator deathCoroutine()
     {
         var material = _boxCollider.sharedMaterial;
-        material.bounciness = 0.3f;
-        material.friction = 0.3f;
-        _boxCollider.enabled = false;
-        _boxCollider.enabled = true;
+        material.bounciness = 0.3f; material.friction = 0.3f;
+        _boxCollider.enabled = false; _boxCollider.enabled = true;
 
         yield return new WaitForSeconds(deathDelay);
 
-        material.bounciness = 0;
-        material.friction = 0;
+        material.bounciness = 0; material.friction = 0;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
@@ -331,11 +360,8 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 origin = _transform.position;
         float radius = 0.2f;
-
         Vector2 direction;
-        direction.x = 0;
-        direction.y = -1;
-
+        direction.x = 0; direction.y = -1;
         float distance = 0.5f;
         LayerMask layerMask = LayerMask.GetMask("Platform");
 
@@ -348,19 +374,14 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity;
         newVelocity.x = _rigidbody.linearVelocity.x;
         newVelocity.y = jumpSpeed;
-
         _rigidbody.linearVelocity = newVelocity;
 
         _animator.SetBool("IsJump", true);
         jumpLeft -= 1;
-        if (jumpLeft == 0)
-        {
-            _animator.SetTrigger("IsJumpSecond");
-        }
+        if (jumpLeft == 0) _animator.SetTrigger("IsJumpSecond");
         else if (jumpLeft == 1)
         {
-            if (!_isGrounded)
-                _animator.SetTrigger("IsAirJump");
+            if (!_isGrounded) _animator.SetTrigger("IsAirJump");
             _animator.SetTrigger("IsJumpFirst");
         }
     }
@@ -382,15 +403,12 @@ public class PlayerController : MonoBehaviour
     private IEnumerator climbJumpCoroutine(float delay)
     {
         yield return new WaitForSeconds(delay);
-
         _isInputEnabled = true;
         _animator.ResetTrigger("IsClimbJump");
 
         Vector3 newScale;
         newScale.x = -transform.localScale.x;
-        newScale.y = 1;
-        newScale.z = 1;
-
+        newScale.y = 1; newScale.z = 1;
         transform.localScale = newScale;
     }
 
@@ -399,7 +417,6 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity;
         newVelocity.x = _rigidbody.linearVelocity.x;
         newVelocity.y = -fallSpeed;
-
         _rigidbody.linearVelocity = newVelocity;
     }
 
@@ -412,16 +429,13 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity;
         newVelocity.x = transform.localScale.x * (_isClimb ? sprintSpeed : -sprintSpeed);
         newVelocity.y = 0;
-
         _rigidbody.linearVelocity = newVelocity;
 
         if (_isClimb)
         {
             Vector3 newScale;
             newScale.x = -transform.localScale.x;
-            newScale.y = 1;
-            newScale.z = 1;
-
+            newScale.y = 1; newScale.z = 1;
             transform.localScale = newScale;
         }
 
@@ -434,20 +448,19 @@ public class PlayerController : MonoBehaviour
         yield return new WaitForSeconds(sprintDelay);
         _isInputEnabled = true;
         _isSprintable = true;
-
         yield return new WaitForSeconds(sprintInterval);
         _isSprintReset = true;
     }
 
     private void attack()
     {
-        float verticalDirection = Input.GetAxis("Vertical");
-        if (verticalDirection > 0)
-            attackUp();
-        else if (verticalDirection < 0 && !_isGrounded)
-            attackDown();
-        else
-            attackForward();
+        Vector2 moveInput = moveAction.ReadValue<Vector2>();
+        float verticalDirection = moveInput.y;
+
+        // 0.5f deadzone threshold prevents accidental up/down attacks on joystick
+        if (verticalDirection > 0.5f) attackUp();
+        else if (verticalDirection < -0.5f && !_isGrounded) attackDown();
+        else attackForward();
 
         _animator.ResetTrigger("IsJumpFirst");
     }
@@ -456,11 +469,7 @@ public class PlayerController : MonoBehaviour
     {
         _animator.SetTrigger("IsAttackUp");
         attackUpEffect.SetActive(true);
-
-        Vector2 detectDirection;
-        detectDirection.x = 0;
-        detectDirection.y = 1;
-
+        Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = 1;
         StartCoroutine(attackCoroutine(attackUpEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackUpRecoil));
     }
 
@@ -468,15 +477,10 @@ public class PlayerController : MonoBehaviour
     {
         _animator.SetTrigger("IsAttack");
         attackForwardEffect.SetActive(true);
-
-        Vector2 detectDirection;
-        detectDirection.x = -transform.localScale.x;
-        detectDirection.y = 0;
-
+        Vector2 detectDirection; detectDirection.x = -transform.localScale.x; detectDirection.y = 0;
         Vector2 recoil;
         recoil.x = transform.localScale.x > 0 ? -attackForwardRecoil.x : attackForwardRecoil.x;
         recoil.y = attackForwardRecoil.y;
-
         StartCoroutine(attackCoroutine(attackForwardEffect, _attackEffectLifeTime, attackInterval, detectDirection, recoil));
     }
 
@@ -484,20 +488,14 @@ public class PlayerController : MonoBehaviour
     {
         _animator.SetTrigger("IsAttackDown");
         attackDownEffect.SetActive(true);
-
-        Vector2 detectDirection;
-        detectDirection.x = 0;
-        detectDirection.y = -1;
-
+        Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = -1;
         StartCoroutine(attackCoroutine(attackDownEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackDownRecoil));
     }
 
     private IEnumerator attackCoroutine(GameObject attackEffect, float effectDelay, float attackInterval, Vector2 detectDirection, Vector2 attackRecoil)
     {
         Vector2 origin = _transform.position;
-
-        float radius = 0.6f;
-        float distance = 1.5f;
+        float radius = 0.6f; float distance = 1.5f;
         LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree");
 
         RaycastHit2D[] hitRecList = Physics2D.CircleCastAll(origin, radius, detectDirection, distance, layerMask);
@@ -510,71 +508,36 @@ public class PlayerController : MonoBehaviour
             if (layerName == "Switch")
             {
                 Switch swithComponent = obj.GetComponent<Switch>();
-                if (swithComponent != null)
-                    swithComponent.turnOn();
+                if (swithComponent != null) swithComponent.turnOn();
             }
             else if (layerName == "Enemy")
             {
                 EnemyController enemyController = obj.GetComponent<EnemyController>();
-                if (enemyController != null)
-                {
-                    enemyController.hurt(1);
-                    AddLightCharge();
-                }
-                else
-                {
-                    Debug.Log(obj);
-                    Move enemy = (Move)obj.GetComponentInParent<Move>();
-                    enemy.hurt(1);
-                    AddLightCharge();
-                };
+                if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); }
+                else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); };
             }
-            else if (layerName == "Projectile")
-            {
-                Destroy(obj);
-            }
+            else if (layerName == "Projectile") { Destroy(obj); }
             else if (layerName == "Tree")
             {
                 RedTree tree = obj.GetComponent<RedTree>();
-                if (tree != null)
-                    tree.onHit();
+                if (tree != null) tree.onHit();
             }
         }
 
-        if (hitRecList.Length > 0)
-        {
-            _rigidbody.linearVelocity = attackRecoil;
-        }
+        if (hitRecList.Length > 0) _rigidbody.linearVelocity = attackRecoil;
 
         yield return new WaitForSeconds(effectDelay);
         attackEffect.SetActive(false);
-
         _isAttackable = false;
         yield return new WaitForSeconds(attackInterval);
         _isAttackable = true;
     }
 
-    public void heal(int amount)
-    {
-        if (health <= 0) return;
-        health = Math.Min(health + amount, maxHealth);
-    }
+    public void heal(int amount) { if (health <= 0) return; health = Math.Min(health + amount, maxHealth); }
 
-    public void healFullAnimated()
-    {
-        if (health <= 0 || health >= maxHealth) return;
-        StartCoroutine(healFullCoroutine());
-    }
+    public void healFullAnimated() { if (health <= 0 || health >= maxHealth) return; StartCoroutine(healFullCoroutine()); }
 
-    private IEnumerator healFullCoroutine()
-    {
-        int targetHealth = maxHealth;
-        while (health < targetHealth)
-        {
-            health++;
-            yield return new WaitForSeconds(0.2f);
-        }
-    }
+    private IEnumerator healFullCoroutine() { int targetHealth = maxHealth; while (health < targetHealth) { health++; yield return new WaitForSeconds(0.2f); } }
 
     /* ############### LIGHT & DIALOGUE METHODS ############### */
 
@@ -584,55 +547,35 @@ public class PlayerController : MonoBehaviour
         {
             lightCharge++;
             LightBarController lightBar = FindObjectOfType<LightBarController>();
-            if (lightBar != null)
-                lightBar.UpdateLightBar(lightCharge);
+            if (lightBar != null) lightBar.UpdateLightBar(lightCharge);
         }
     }
 
     private void UseLightPower()
     {
-        lightCharge = 0;
-        _isLightUsable = false;
-
+        lightCharge = 0; _isLightUsable = false;
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
-        if (worldLight != null)
-            worldLight.ResetLight();
-
+        if (worldLight != null) worldLight.ResetLight();
         LightBarController lightBar = FindObjectOfType<LightBarController>();
-        if (lightBar != null)
-            lightBar.UpdateLightBar(lightCharge);
-
+        if (lightBar != null) lightBar.UpdateLightBar(lightCharge);
         StartCoroutine(LightCooldownCoroutine());
     }
 
     private void StartLampDialogue()
     {
-        lightCharge = 0;
-        _isLightUsable = false;
-
+        lightCharge = 0; _isLightUsable = false;
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
-        if (worldLight != null)
-            worldLight.ResetLight();
-
+        if (worldLight != null) worldLight.ResetLight();
         LightBarController lightBar = FindObjectOfType<LightBarController>();
-        if (lightBar != null)
-            lightBar.UpdateLightBar(lightCharge);
+        if (lightBar != null) lightBar.UpdateLightBar(lightCharge);
 
         if (nearbyLamp != null)
         {
-            if (DialogueManager.Instance != null)
-            {
-                DialogueManager.Instance.StartDialogue(nearbyLamp.dialogueLines);
-            }
+            if (DialogueManager.Instance != null) DialogueManager.Instance.StartDialogue(nearbyLamp.dialogueLines);
             nearbyLamp.HideInteractText();
         }
-
         StartCoroutine(LightCooldownCoroutine());
     }
 
-    private IEnumerator LightCooldownCoroutine()
-    {
-        yield return new WaitForSeconds(lightCooldown);
-        _isLightUsable = true;
-    }
+    private IEnumerator LightCooldownCoroutine() { yield return new WaitForSeconds(lightCooldown); _isLightUsable = true; }
 }
