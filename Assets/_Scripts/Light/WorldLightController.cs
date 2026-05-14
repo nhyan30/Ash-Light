@@ -103,7 +103,7 @@ public class WorldLightController : MonoBehaviour
         _light.intensity = restoreIntensity;
 
         // Hold the bright light for a moment so the player feels the relief
-        yield return new WaitForSeconds(1.5f);
+        yield return new WaitForSeconds(1f);
 
         // Gracefully fade the world light back down to the calm base intensity
         while (_light.intensity > baseIntensity)
