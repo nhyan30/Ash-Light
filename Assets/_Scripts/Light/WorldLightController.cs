@@ -16,8 +16,6 @@ public class WorldLightController : MonoBehaviour
             Debug.LogError("WorldLightController must be attached to a GameObject with a Light component!");
             return;
         }
-
-        //_light.intensity = 1f;
     }
 
     void Update()
@@ -33,6 +31,6 @@ public class WorldLightController : MonoBehaviour
     /// <summary>Called by PlayerController when the Light Power is used.</summary>
     public void ResetLight()
     {
-        _light.intensity += fadeSpeed;
+        _light.intensity = .3f;
     }
 }

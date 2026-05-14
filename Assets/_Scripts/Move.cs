@@ -1,7 +1,4 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
-using UnityEngine.UI;
+﻿using UnityEngine;
 
 public class Move : MonoBehaviour
 {
@@ -9,7 +6,6 @@ public class Move : MonoBehaviour
     
     [Space]
     public bool isSleep = true;
-    // 距离检测
     public float recoveryDistance = 0f;
 
     [Space]
@@ -52,13 +48,11 @@ public class Move : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        //// 测试用，R 键扣血
         //if (Input.GetKeyDown(KeyCode.R))
         //{
         //    Injured(5);
         //}
 
-        // 判断生命值是否归零
         if (health <= 0)
         {
             circleCollider.enabled = false;
@@ -69,17 +63,14 @@ public class Move : MonoBehaviour
             return;
         };
 
-        // 判断是否醒来
         if (isSleep && Vector2.Distance(playerPos.position, transform.position) < recoveryDistance)
         {
             isSleep = false;
             m_anim.SetBool("isSleep", false);
         }
 
-        // 如果醒来则执行
         if (!isSleep)
         {
-            // 是否有触碰
             if (isTouch)
             {
                 isLock = false;
@@ -92,7 +83,6 @@ public class Move : MonoBehaviour
                     m_skillTime = setSkillTime;
                 }
             }
-            // 技能时间小于 0 并且 没有触碰时 执行冲撞
             if (m_skillTime <= 0 && !isTouch)
             {
                 if (!isLock)
@@ -106,7 +96,7 @@ public class Move : MonoBehaviour
                 m_anim.SetBool("isPunching", true);
                 transform.Translate(Vector3.forward * flyMoveSpeed * Time.deltaTime);
             }
-            else // 执行移动
+            else 
             {
                 if (GetComponentInChildren<SpriteRenderer>().sprite != fly)
                     GetComponentInChildren<SpriteRenderer>().sprite = fly;
@@ -121,14 +111,12 @@ public class Move : MonoBehaviour
                 }
             }
 
-            // 减少发动技能的时间
             m_skillTime -= Time.deltaTime;
         }
 
     }
     private void OnCollisionEnter2D(Collision2D other)
     {
-        // 判断墙体
         if (other.gameObject.CompareTag("Platform"))
         {
             isTouch = true;
@@ -144,7 +132,6 @@ public class Move : MonoBehaviour
 
     void CheckFlightDirection()
     {
-        // 检测方向
         isFlyToRigth = transform.position.x < playerPos.position.x ? true : false;
         GetComponentInChildren<SpriteRenderer>().flipX = isFlyToRigth;
     }
