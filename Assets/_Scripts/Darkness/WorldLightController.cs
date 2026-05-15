@@ -48,18 +48,14 @@ public class WorldLightController : MonoBehaviour
 
     private IEnumerator DarknessCycleCoroutine()
     {
-        // 1. Wait for a random amount of time
         float waitTime = Random.Range(minTimeBetweenDarkness, maxTimeBetweenDarkness);
         yield return new WaitForSeconds(waitTime);
 
-        // 2. Play the warning lightning flicker
         yield return StartCoroutine(WarningFlickerCoroutine());
 
-        // 3. Hit total darkness
         _light.intensity = darkIntensity;
         _isDark = true;
 
-        // 4. Wait here indefinitely until the player uses their light power
         while (_isDark)
         {
             yield return null;
@@ -73,11 +69,9 @@ public class WorldLightController : MonoBehaviour
 
         while (elapsed < warningDuration)
         {
-            // Quick bright flash (simulates lightning/shadow recoiling)
             _light.intensity = warningFlickerHigh;
             yield return new WaitForSeconds(flickerTime * 0.3f);
 
-            // Drop to near-dark
             _light.intensity = warningFlickerLow;
             yield return new WaitForSeconds(flickerTime * 0.7f);
 
@@ -88,32 +82,29 @@ public class WorldLightController : MonoBehaviour
     /// <summary>Called by PlayerController when the Light Power is used.</summary>
     public void ResetLight()
     {
-        // Stop any ongoing cycles (like if the player uses power DURING the warning flicker)
-        //StopAllCoroutines();
-
-        // Start the restoration process
+        _isDark = false;
+        StopAllCoroutines();
         StartCoroutine(RestoreLightCoroutine());
     }
 
     private IEnumerator RestoreLightCoroutine()
     {
-        _isDark = false;
-
-        // Instantly push back the shadow with a bright flash
         _light.intensity = restoreIntensity;
-
-        // Hold the bright light for a moment so the player feels the relief
         yield return new WaitForSeconds(1f);
 
-        // Gracefully fade the world light back down to the calm base intensity
         while (_light.intensity > baseIntensity)
         {
-            _light.intensity -= Time.deltaTime * 0.2f; // Speed of fading back to normal
+            _light.intensity -= Time.deltaTime * 0.2f;
             if (_light.intensity < baseIntensity) _light.intensity = baseIntensity;
             yield return null;
         }
 
-        // Once returned to normal, restart the random shadow cycle
-        //StartCoroutine(DarknessCycleCoroutine());
+        StartCoroutine(DarknessCycleCoroutine());
+    }
+
+    /// <summary>Allows other scripts (like UI) to check if the shadow has hit.</summary>
+    public bool IsDark()
+    {
+        return _isDark;
     }
 }
