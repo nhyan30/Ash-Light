@@ -317,10 +317,9 @@ public class PlayerController : MonoBehaviour
         if (interactAction.WasPressedThisFrame() && _isLightUsable)
         {
             if (nearbyLamp != null && lightCharge >= maxLightCharge)
-            {
                 StartLampDialogue();
+            else if (lightCharge >= maxLightCharge)
                 UseLightPower();
-            }
         }
     }
 
