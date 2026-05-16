@@ -18,11 +18,9 @@ public class NextLevel : MonoBehaviour
             Text textTime = showTimeObj.GetComponent<Text>();
             PlayerPrefs.SetString("time", textTime.text);
         }
-        
-        // TODO：保存当前关卡，重玩的话重新加载
+
         PlayerPrefs.SetString("level", SceneManager.GetActiveScene().name);
 
-        // 画面渐暗动画, 结束后切换场景
         StartCoroutine(shadeCoroutine());
     }
 
@@ -44,10 +42,8 @@ public class NextLevel : MonoBehaviour
         }
 
         // PlayerPrefs.SetString("Milestone", GlobalController.Instance.nextScene);
-        if (SceneManager.GetActiveScene().name == "Spawn")
-            SceneManager.LoadScene(GlobalController.Instance.nextScene);
-        else
-            SceneManager.LoadScene("Victory");
+        SceneManager.LoadScene(GlobalController.Instance.nextScene);
+
 
     }
 }
