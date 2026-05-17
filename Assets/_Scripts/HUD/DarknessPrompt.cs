@@ -31,7 +31,8 @@ public class DarknessPrompt : MonoBehaviour
         if (_player == null || _worldLight == null) return;
 
         bool isDark = _worldLight.IsDark();
-        bool hasCharge = _player.lightCharge >= _player.maxLightCharge;
+        // Changed to lightCost so the icon appears when they have at least 0.3 meter
+        bool hasCharge = _player.lightCharge >= _player.lightCost;
 
         // Determine which icon to show
         if (isDark)

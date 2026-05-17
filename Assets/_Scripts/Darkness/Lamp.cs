@@ -25,7 +25,8 @@ public class Lamp : MonoBehaviour
 
         float distance = Vector2.Distance(transform.position, _playerTransform.position);
 
-        if (distance <= interactRadius && _playerController.lightCharge >= _playerController.maxLightCharge)
+        // Check if the player has enough charge to pay the lightCost
+        if (distance <= interactRadius && _playerController.lightCharge >= _playerController.lightCost)
         {
             _playerController.nearbyLamp = this;
             if (interactText != null && !interactText.activeSelf)

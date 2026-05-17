@@ -10,18 +10,21 @@ using UnityEditor.SceneManagement;
 namespace Unity.UI.Shaders.Sample
 {
     /// <summary>
-    /// A simple Meter.
+    /// A simple Meter with smooth transitions.
     /// </summary>
     [AddComponentMenu("UI/ShaderGraph Samples/Meter")]
     [RequireComponent(typeof(Graphic))]
     [DisallowMultipleComponent]
     public class Meter : UIBehaviour, IMaterialModifier
     {
-        [SerializeField, Range(0f, 1f)] private float _value = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float _value = 0f;
+        [Tooltip("Speed of the smooth fill/drain animation. Higher is faster.")]
+        public float smoothSpeed = 5f;
 
         private static readonly string _sliderValuePropertyName = "_MeterValue";
 
         protected Material _material;
+        private float _displayValue; // The value currently being shown
 
         private int? _meterValuePropertyId;
 
@@ -41,8 +44,8 @@ namespace Unity.UI.Shaders.Sample
             get => _value;
             set
             {
-                _value = value;
-                Graphic.SetMaterialDirty();
+                _value = Mathf.Clamp01(value);
+                // We no longer call SetMaterialDirty here; Update will handle the visual transition
             }
         }
 
@@ -74,19 +77,17 @@ namespace Unity.UI.Shaders.Sample
         protected override void OnValidate()
         {
             base.OnValidate();
-
-            //Graphic.SetMaterialDirty(); // this makes the Editor hick up when changing the value
-            // So instead, we just change the material, but if another IMaterialModifier was added after this,
-            // this will have no visible effect.
+            _displayValue = _value; // Instant update in editor
             if (_material != null && _material.HasFloat(MeterValuePropertyId))
-                _material.SetFloat(MeterValuePropertyId, Value);
+                _material.SetFloat(MeterValuePropertyId, _displayValue);
         }
 #endif
 
         protected override void Start()
         {
             base.Start();
-            Value = _value;
+            _displayValue = _value;
+            Graphic.SetMaterialDirty(); // Force initial material setup
         }
 
         protected override void OnDidApplyAnimationProperties()
@@ -97,12 +98,34 @@ namespace Unity.UI.Shaders.Sample
 
         public virtual Material GetModifiedMaterial(Material baseMaterial)
         {
-            _material = new Material(baseMaterial);
+            if (_material == null)
+                _material = new Material(baseMaterial);
 
             if (_material.HasFloat(MeterValuePropertyId))
-                _material.SetFloat(MeterValuePropertyId, Value);
+                _material.SetFloat(MeterValuePropertyId, _displayValue);
 
             return _material;
+        }
+
+        private void Update()
+        {
+            // Smoothly transition the display value towards the actual value
+            if (!Mathf.Approximately(_displayValue, _value))
+            {
+                _displayValue = Mathf.Lerp(_displayValue, _value, Time.deltaTime * smoothSpeed);
+
+                // Snap to exact value if very close to avoid infinite tiny animations
+                if (Mathf.Abs(_displayValue - _value) < 0.005f)
+                {
+                    _displayValue = _value;
+                }
+
+                // Update the shader directly for performance (avoids recreating material)
+                if (_material != null && _material.HasFloat(MeterValuePropertyId))
+                {
+                    _material.SetFloat(MeterValuePropertyId, _displayValue);
+                }
+            }
         }
 
 #if UNITY_EDITOR
