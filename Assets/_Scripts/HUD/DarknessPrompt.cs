@@ -1,67 +1,49 @@
 ﻿using UnityEngine;
+using DG.Tweening;
 
 public class DarknessPrompt : MonoBehaviour
 {
-    [Header("UI Icons (Place as children of the Player)")]
-    [Tooltip("The icon shown when the player CAN use their light (e.g., a glowing lantern).")]
-    public GameObject canLightIcon;
-    [Tooltip("The icon shown when the player DOES NOT have enough charge (e.g., a dim lantern with an X).")]
-    public GameObject noChargeIcon;
-
-    [Header("Pulse Settings")]
-    public float pulseSpeed = 4f;
-    public float pulseMinScale = 0.9f;
-    public float pulseMaxScale = 1.2f;
-
     private PlayerController _player;
     private WorldLightController _worldLight;
+    private CanvasGroup _promptCanvasGroup;
+
+    private bool _isShowing = false;
 
     void Start()
     {
         _player = GetComponent<PlayerController>();
         _worldLight = FindObjectOfType<WorldLightController>();
 
-        // Ensure icons are hidden at start
-        if (canLightIcon) canLightIcon.SetActive(false);
-        if (noChargeIcon) noChargeIcon.SetActive(false);
+        // Find the UI element (named "LightPromptUI" in the HUD scene)
+        GameObject promptObj = GameObject.Find("LightPromptUI");
+        if (promptObj != null)
+            _promptCanvasGroup = promptObj.GetComponent<CanvasGroup>();
+
+        // Ensure it starts hidden
+        if (_promptCanvasGroup != null)
+        {
+            _promptCanvasGroup.alpha = 0f;
+            _promptCanvasGroup.interactable = false;
+            _promptCanvasGroup.blocksRaycasts = false;
+        }
     }
 
     void Update()
     {
-        if (_player == null || _worldLight == null) return;
+        if (_player == null || _worldLight == null || _promptCanvasGroup == null) return;
 
-        bool isDark = _worldLight.IsDark();
-        // Changed to lightCost so the icon appears when they have at least 0.3 meter
-        bool hasCharge = _player.lightCharge >= _player.lightCost;
+        // Show only if it is dark AND the player has enough charge
+        bool shouldShow = _worldLight.IsDark() && _player.lightCharge >= _player.lightCost;
 
-        // Determine which icon to show
-        if (isDark)
+        if (shouldShow && !_isShowing)
         {
-            if (hasCharge)
-            {
-                if (canLightIcon) canLightIcon.SetActive(true);
-                if (noChargeIcon) noChargeIcon.SetActive(false);
-            }
-            else
-            {
-                if (canLightIcon) canLightIcon.SetActive(false);
-                if (noChargeIcon) noChargeIcon.SetActive(true);
-            }
+            _isShowing = true;
+            _promptCanvasGroup.DOFade(1f, 0.3f).SetEase(Ease.OutQuad);
         }
-        else
+        else if (!shouldShow && _isShowing)
         {
-            // Hide both when the world is lit
-            if (canLightIcon) canLightIcon.SetActive(false);
-            if (noChargeIcon) noChargeIcon.SetActive(false);
+            _isShowing = false;
+            _promptCanvasGroup.DOFade(0f, 0.3f).SetEase(Ease.InQuad);
         }
-
-        // Apply a pulsing effect to the active icon
-        float scale = Mathf.Lerp(pulseMinScale, pulseMaxScale, (Mathf.Sin(Time.time * pulseSpeed) + 1f) / 2f);
-
-        if (canLightIcon != null && canLightIcon.activeSelf)
-            canLightIcon.transform.localScale = new Vector3(scale, scale, 1f);
-
-        if (noChargeIcon != null && noChargeIcon.activeSelf)
-            noChargeIcon.transform.localScale = new Vector3(scale, scale, 1f);
     }
 }

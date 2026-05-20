@@ -3,13 +3,25 @@ using UnityEngine;
 
 public class WorldLightController : MonoBehaviour
 {
+    [Header("Light References")]
+    [Tooltip("The main Directional Light of the scene.")]
+    public Light directionalLight;
+    [Tooltip("The Spot Light attached to the Player.")]
+    public Light spotLight;
+
     [Header("Light Intensities")]
     [Tooltip("The normal, calm light intensity at the start of the level.")]
-    public float baseIntensity = 0.2f;
-    [Tooltip("The intensity when the shadow hits (0 = pitch black).")]
-    public float darkIntensity = 0f;
+    public float baseIntensity = 0.5f;
+    [Tooltip("The intensity when the shadow hits.")]
+    public float darkIntensity = 0.2f;
     [Tooltip("The intensity when the player uses their light power to push back the shadow.")]
-    public float restoreIntensity = 0.5f;
+    public float restoreIntensity = 1.0f;
+
+    [Header("Spot Light Ranges")]
+    [Tooltip("Spot light range at the start (0 = off).")]
+    public float baseSpotRange = 0f;
+    [Tooltip("Spot light range when darkness hits (15).")]
+    public float darkSpotRange = 15f;
 
     [Header("Timing")]
     [Tooltip("Minimum seconds before the shadow hits.")]
@@ -18,29 +30,24 @@ public class WorldLightController : MonoBehaviour
     public float maxTimeBetweenDarkness = 40f;
 
     [Header("Warning Effect (Lightning Flicker)")]
-    [Tooltip("How long the warning flicker lasts before total darkness.")]
-    public float warningDuration = 1.5f;
-    [Tooltip("How bright the light flashes during the warning.")]
+    public float warningDuration = 0.8f;
     public float warningFlickerHigh = 2.0f;
-    [Tooltip("How dark it drops between flickers.")]
     public float warningFlickerLow = 0.05f;
-    [Tooltip("How many times the light flickers before darkness.")]
     public int warningFlickerCount = 5;
 
-    private Light _light;
     private bool _isDark = false;
 
     void Start()
     {
-        _light = GetComponent<Light>();
-        if (_light == null)
+        if (directionalLight == null)
         {
-            Debug.LogError("WorldLightController must be attached to a GameObject with a Light component!");
+            Debug.LogError("Directional Light is not assigned to WorldLightController!");
             return;
         }
 
-        // Start the level at base intensity
-        _light.intensity = baseIntensity;
+        // Start the level at base settings
+        directionalLight.intensity = baseIntensity;
+        if (spotLight != null) spotLight.range = baseSpotRange;
 
         // Begin the shadow cycle
         StartCoroutine(DarknessCycleCoroutine());
@@ -53,7 +60,10 @@ public class WorldLightController : MonoBehaviour
 
         yield return StartCoroutine(WarningFlickerCoroutine());
 
-        _light.intensity = darkIntensity;
+        // Darkness hits
+        directionalLight.intensity = darkIntensity;
+        if (spotLight != null) spotLight.range = darkSpotRange;
+
         _isDark = true;
 
         while (_isDark)
@@ -69,10 +79,10 @@ public class WorldLightController : MonoBehaviour
 
         while (elapsed < warningDuration)
         {
-            _light.intensity = warningFlickerHigh;
+            directionalLight.intensity = warningFlickerHigh;
             yield return new WaitForSeconds(flickerTime * 0.3f);
 
-            _light.intensity = warningFlickerLow;
+            directionalLight.intensity = warningFlickerLow;
             yield return new WaitForSeconds(flickerTime * 0.7f);
 
             elapsed += flickerTime;
@@ -89,13 +99,17 @@ public class WorldLightController : MonoBehaviour
 
     private IEnumerator RestoreLightCoroutine()
     {
-        _light.intensity = restoreIntensity;
+        // Instantly shut off the spotlight and flash the directional light
+        if (spotLight != null) spotLight.range = baseSpotRange;
+        directionalLight.intensity = restoreIntensity;
+
         yield return new WaitForSeconds(1f);
 
-        while (_light.intensity > baseIntensity)
+        // Gracefully fade directional light back down to the calm base intensity
+        while (directionalLight.intensity > baseIntensity)
         {
-            _light.intensity -= Time.deltaTime * 0.2f;
-            if (_light.intensity < baseIntensity) _light.intensity = baseIntensity;
+            directionalLight.intensity -= Time.deltaTime * 0.2f;
+            if (directionalLight.intensity < baseIntensity) directionalLight.intensity = baseIntensity;
             yield return null;
         }
 

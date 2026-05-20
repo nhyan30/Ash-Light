@@ -359,15 +359,6 @@
 }
 
 {
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Canvas.ShaderGraph.CanvasData",
-    "m_ObjectId": "38280f7cece344cf9293126c3e0589ed",
-    "m_Version": 0,
-    "m_AlphaClip": false,
-    "m_DisableTint": true
-}
-
-{
     "m_SGVersion": 1,
     "m_Type": "UnityEditor.Rendering.Universal.ShaderGraph.UniversalTarget",
     "m_ObjectId": "3b2540bad94e4697b395dac2fc498d1c",
@@ -772,14 +763,5 @@
     "m_PropertyIds": [],
     "m_Dropdowns": [],
     "m_DropdownSelectedEntries": []
-}
-
-{
-    "m_SGVersion": 0,
-    "m_Type": "UnityEditor.Rendering.Canvas.ShaderGraph.CanvasData",
-    "m_ObjectId": "ff2141a9305f44f9b9c0219bd77b08bf",
-    "m_Version": 0,
-    "m_AlphaClip": false,
-    "m_DisableTint": true
 }
 

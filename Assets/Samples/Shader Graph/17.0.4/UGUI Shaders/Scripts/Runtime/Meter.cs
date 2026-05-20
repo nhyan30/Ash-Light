@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
+using DG.Tweening;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -9,9 +10,6 @@ using UnityEditor.SceneManagement;
 
 namespace Unity.UI.Shaders.Sample
 {
-    /// <summary>
-    /// A simple Meter with smooth transitions.
-    /// </summary>
     [AddComponentMenu("UI/ShaderGraph Samples/Meter")]
     [RequireComponent(typeof(Graphic))]
     [DisallowMultipleComponent]
@@ -24,9 +22,10 @@ namespace Unity.UI.Shaders.Sample
         private static readonly string _sliderValuePropertyName = "_MeterValue";
 
         protected Material _material;
-        private float _displayValue; // The value currently being shown
+        private float _displayValue;
 
         private int? _meterValuePropertyId;
+        private RectTransform _parentRectTransform; // Changed to target the parent
 
         private Graphic _graphic;
         public Graphic Graphic
@@ -45,7 +44,6 @@ namespace Unity.UI.Shaders.Sample
             set
             {
                 _value = Mathf.Clamp01(value);
-                // We no longer call SetMaterialDirty here; Update will handle the visual transition
             }
         }
 
@@ -77,7 +75,7 @@ namespace Unity.UI.Shaders.Sample
         protected override void OnValidate()
         {
             base.OnValidate();
-            _displayValue = _value; // Instant update in editor
+            _displayValue = _value;
             if (_material != null && _material.HasFloat(MeterValuePropertyId))
                 _material.SetFloat(MeterValuePropertyId, _displayValue);
         }
@@ -87,7 +85,12 @@ namespace Unity.UI.Shaders.Sample
         {
             base.Start();
             _displayValue = _value;
-            Graphic.SetMaterialDirty(); // Force initial material setup
+
+            // Get the parent's RectTransform so we can shake the whole group
+            if (transform.parent != null)
+                _parentRectTransform = transform.parent.GetComponent<RectTransform>();
+
+            Graphic.SetMaterialDirty();
         }
 
         protected override void OnDidApplyAnimationProperties()
@@ -109,23 +112,34 @@ namespace Unity.UI.Shaders.Sample
 
         private void Update()
         {
-            // Smoothly transition the display value towards the actual value
             if (!Mathf.Approximately(_displayValue, _value))
             {
                 _displayValue = Mathf.Lerp(_displayValue, _value, Time.deltaTime * smoothSpeed);
 
-                // Snap to exact value if very close to avoid infinite tiny animations
                 if (Mathf.Abs(_displayValue - _value) < 0.005f)
                 {
                     _displayValue = _value;
                 }
 
-                // Update the shader directly for performance (avoids recreating material)
                 if (_material != null && _material.HasFloat(MeterValuePropertyId))
                 {
                     _material.SetFloat(MeterValuePropertyId, _displayValue);
                 }
             }
+        }
+
+        /// <summary>
+        /// Shakes the Meter's parent UI to indicate not enough charge.
+        /// </summary>
+        public void TriggerShake()
+        {
+            if (_parentRectTransform == null) return;
+
+            // Stop any existing shake on the parent to prevent overlapping tweens
+            _parentRectTransform.DOKill();
+
+            // Shake the parent: Duration 0.4s, Strength 15px, Vibrato 20, Randomness 90
+            _parentRectTransform.DOShakePosition(0.4f, 15f, 20, 90, false, true, ShakeRandomnessMode.Harmonic);
         }
 
 #if UNITY_EDITOR

@@ -20,7 +20,7 @@ RenderSettings:
   m_FogDensity: 0.01
   m_LinearFogStart: 0
   m_LinearFogEnd: 300
-  m_AmbientSkyColor: {r: 0, g: 0, b: 0, a: 1}
+  m_AmbientSkyColor: {r: 0.21176471, g: 0.22745098, b: 0.25882354, a: 1}
   m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
   m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
   m_AmbientIntensity: 1
@@ -16715,6 +16715,12 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!108 &1139612088 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 7382247697557636024, guid: 3f189b4e844dd4c15bacde99d721494d,
+    type: 3}
+  m_PrefabInstance: {fileID: 1824840544}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1140899439
 GameObject:
   m_ObjectHideFlags: 0
@@ -27849,6 +27855,41 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 193385764296622243, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 193385764296622243, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 193385764296622243, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1270354103354152810, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 0.5882353
+      objectReference: {fileID: 0}
+    - target: {fileID: 1270354103354152810, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 0.5882353
+      objectReference: {fileID: 0}
+    - target: {fileID: 1270354103354152810, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 0.5882353
+      objectReference: {fileID: 0}
+    - target: {fileID: 1270354103354152810, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Intensity
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
         type: 3}
       propertyPath: health
@@ -27859,8 +27900,80 @@ PrefabInstance:
       propertyPath: maxLightCharge
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: spotLight
+      value: 
+      objectReference: {fileID: 1139612088}
+    - target: {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: baseIntensity
+      value: 0.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: darkIntensity
+      value: 0.2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: directionalLight
+      value: 
+      objectReference: {fileID: 1836957391}
+    - target: {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: restoreIntensity
+      value: 0.6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6475578620859502023, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 6627321884525279672, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7382247697557636024, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Range
+      value: 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7382247697557636024, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7382247697557636024, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7382247697557636024, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_Color.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7382247697557636024, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SpotAngle
+      value: 120
+      objectReference: {fileID: 0}
+    - target: {fileID: 8804784630273602906, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9184553706742209962, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: _value
+      value: 0
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 8804784630273602906, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
+    - {fileID: 6627321884525279672, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
@@ -28125,6 +28238,12 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!108 &1836957391 stripped
+Light:
+  m_CorrespondingSourceObject: {fileID: 1270354103354152810, guid: 3f189b4e844dd4c15bacde99d721494d,
+    type: 3}
+  m_PrefabInstance: {fileID: 1824840544}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1849069336
 GameObject:
   m_ObjectHideFlags: 0

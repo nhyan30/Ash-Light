@@ -103,35 +103,26 @@ public class PlayerController : MonoBehaviour
 
     private void OnEnable()
     {
-        moveAction.Enable();
-        jumpAction.Enable();
-        sprintAction.Enable();
-        attackAction.Enable();
-        interactAction.Enable();
+        moveAction.Enable(); jumpAction.Enable(); sprintAction.Enable();
+        attackAction.Enable(); interactAction.Enable();
     }
 
     private void OnDisable()
     {
-        moveAction.Disable();
-        jumpAction.Disable();
-        sprintAction.Disable();
-        attackAction.Disable();
-        interactAction.Disable();
+        moveAction.Disable(); jumpAction.Disable(); sprintAction.Disable();
+        attackAction.Disable(); interactAction.Disable();
     }
 
     private void Start()
     {
-        _isInputEnabled = true;
-        _isSprintReset = true;
-        _isAttackable = true;
-
+        _isInputEnabled = true; _isSprintReset = true; _isAttackable = true;
         _animator = gameObject.GetComponent<Animator>();
         _rigidbody = gameObject.GetComponent<Rigidbody2D>();
         _transform = gameObject.GetComponent<Transform>();
         _spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
         _boxCollider = gameObject.GetComponent<BoxCollider2D>();
 
-        UpdateLightMeter(); // Initialize meter visual
+        UpdateLightMeter();
     }
 
     private void Update()
@@ -166,14 +157,12 @@ public class PlayerController : MonoBehaviour
         if (health == 0) { die(); return; }
 
         _animator.SetTrigger("IsHurt");
-        Vector2 newVelocity;
-        newVelocity.x = 0; newVelocity.y = 0;
+        Vector2 newVelocity; newVelocity.x = 0; newVelocity.y = 0;
         _rigidbody.linearVelocity = newVelocity;
         _spriteRenderer.color = invulnerableColor;
 
         Vector2 newForce;
-        newForce.x = -_transform.localScale.x * hurtRecoil.x; 
-        newForce.y = hurtRecoil.y;
+        newForce.x = -_transform.localScale.x * hurtRecoil.x; newForce.y = hurtRecoil.y;
         _rigidbody.AddForce(newForce, ForceMode2D.Impulse);
 
         _isInputEnabled = false;
@@ -182,42 +171,28 @@ public class PlayerController : MonoBehaviour
 
     private IEnumerator recoverFromHurtCoroutine()
     {
-        yield return new WaitForSeconds(hurtTime);
-        _isInputEnabled = true;
+        yield return new WaitForSeconds(hurtTime); _isInputEnabled = true;
         yield return new WaitForSeconds(hurtRecoverTime);
-        _spriteRenderer.color = Color.white;
-        gameObject.layer = LayerMask.NameToLayer("Player");
+        _spriteRenderer.color = Color.white; gameObject.layer = LayerMask.NameToLayer("Player");
     }
 
     private void OnCollisionExit2D(Collision2D collision)
     {
-        if (collision.collider.tag == "Wall")
-        {
-            _isClimb = false;
-            _animator.SetBool("IsClimb", false);
-            _rigidbody.gravityScale = 1;
-        }
+        if (collision.collider.tag == "Wall") { _isClimb = false; _animator.SetBool("IsClimb", false); _rigidbody.gravityScale = 1; }
     }
-
-    /* ######################################################### */
 
     private void updatePlayerState()
     {
         _isGrounded = checkGrounded();
         _animator.SetBool("IsGround", _isGrounded);
-
         float verticalVelocity = _rigidbody.linearVelocity.y;
         _animator.SetBool("IsDown", verticalVelocity < 0);
 
         if (_isGrounded && verticalVelocity == 0)
         {
-            _animator.SetBool("IsJump", false);
-            _animator.ResetTrigger("IsJumpFirst");
-            _animator.ResetTrigger("IsJumpSecond");
-            _animator.SetBool("IsDown", false);
-            jumpLeft = 2;
-            _isClimb = false;
-            _isSprintable = true;
+            _animator.SetBool("IsJump", false); _animator.ResetTrigger("IsJumpFirst");
+            _animator.ResetTrigger("IsJumpSecond"); _animator.SetBool("IsDown", false);
+            jumpLeft = 2; _isClimb = false; _isSprintable = true;
         }
         else if (_isClimb) { jumpLeft = 1; }
     }
@@ -226,10 +201,7 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 moveInput = moveAction.ReadValue<Vector2>();
         float horizontalMovement = moveInput.x * moveSpeed;
-
-        Vector2 newVelocity;
-        newVelocity.x = horizontalMovement;
-        newVelocity.y = _rigidbody.linearVelocity.y;
+        Vector2 newVelocity; newVelocity.x = horizontalMovement; newVelocity.y = _rigidbody.linearVelocity.y;
         _rigidbody.linearVelocity = newVelocity;
 
         if (!_isClimb)
@@ -237,283 +209,138 @@ public class PlayerController : MonoBehaviour
             float moveDirection = -transform.localScale.x * horizontalMovement;
             if (moveDirection < 0)
             {
-                Vector3 newScale;
-                newScale.x = horizontalMovement < 0 ? 1 : -1;
-                newScale.y = 1; newScale.z = 1;
+                Vector3 newScale; newScale.x = horizontalMovement < 0 ? 1 : -1; newScale.y = 1; newScale.z = 1;
                 transform.localScale = newScale;
                 if (_isGrounded) _animator.SetTrigger("IsRotate");
             }
-            else if (moveDirection > 0)
-            {
-                _animator.SetBool("IsRun", true);
-            }
+            else if (moveDirection > 0) { _animator.SetBool("IsRun", true); }
         }
-        // Deadzone check to stop animation when stick is barely moved
-        if (Mathf.Abs(moveInput.x) < 0.1f)
-        {
-            _animator.SetTrigger("stopTrigger");
-            _animator.ResetTrigger("IsRotate");
-            _animator.SetBool("IsRun", false);
-        }
-        else
-        {
-            _animator.ResetTrigger("stopTrigger");
-        }
+        if (Mathf.Abs(moveInput.x) < 0.1f) { _animator.SetTrigger("stopTrigger"); _animator.ResetTrigger("IsRotate"); _animator.SetBool("IsRun", false); }
+        else { _animator.ResetTrigger("stopTrigger"); }
     }
 
-    private void jumpControl()
-    {
-        if (!jumpAction.WasPressedThisFrame()) return;
-
-        if (_isClimb) climbJump();
-        else if (jumpLeft > 0) jump();
-    }
-
-    private void fallControl()
-    {
-        if (jumpAction.WasReleasedThisFrame() && !_isClimb)
-        {
-            _isFalling = true;
-            fall();
-        }
-        else
-        {
-            _isFalling = false;
-        }
-    }
-
-    private void sprintControl()
-    {
-        if (sprintAction.WasPressedThisFrame() && _isSprintable && _isSprintReset)
-            sprint();
-    }
-
-    private void attackControl()
-    {
-        if (attackAction.WasPressedThisFrame() && !_isClimb && _isAttackable)
-            attack();
-    }
+    private void jumpControl() { if (!jumpAction.WasPressedThisFrame()) return; if (_isClimb) climbJump(); else if (jumpLeft > 0) jump(); }
+    private void fallControl() { if (jumpAction.WasReleasedThisFrame() && !_isClimb) { _isFalling = true; fall(); } else { _isFalling = false; } }
+    private void sprintControl() { if (sprintAction.WasPressedThisFrame() && _isSprintable && _isSprintReset) sprint(); }
+    private void attackControl() { if (attackAction.WasPressedThisFrame() && !_isClimb && _isAttackable) attack(); }
 
     private void InteractionControl()
     {
         if (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive) return;
 
-        if (interactAction.WasPressedThisFrame() && _isLightUsable)
+        if (interactAction.WasPressedThisFrame())
         {
-            if (nearbyLamp != null && lightCharge >= lightCost)
-                StartLampDialogue();
-            else if (lightCharge >= lightCost)
-                UseLightPower();
+            if (_isLightUsable && lightCharge >= lightCost)
+            {
+                if (nearbyLamp != null)
+                    StartLampDialogue();
+                else
+                    UseLightPower();
+            }
+            else
+            {
+                // Not enough charge or on cooldown! Shake the meter!
+                Meter meter = FindObjectOfType<Meter>();
+                if (meter != null) meter.TriggerShake();
+            }
         }
     }
 
     private void die()
     {
-        _animator.SetTrigger("IsDead");
-        _isInputEnabled = false;
-
-        Vector2 newVelocity;
-        newVelocity.x = 0; newVelocity.y = 0;
-        _rigidbody.linearVelocity = newVelocity;
-
+        _animator.SetTrigger("IsDead"); _isInputEnabled = false;
+        Vector2 newVelocity; newVelocity.x = 0; newVelocity.y = 0; _rigidbody.linearVelocity = newVelocity;
         _spriteRenderer.color = invulnerableColor;
-
-        Vector2 newForce;
-        newForce.x = -_transform.localScale.x * deathRecoil.x;
-        newForce.y = deathRecoil.y;
+        Vector2 newForce; newForce.x = -_transform.localScale.x * deathRecoil.x; newForce.y = deathRecoil.y;
         _rigidbody.AddForce(newForce, ForceMode2D.Impulse);
         StartCoroutine(deathCoroutine());
     }
 
     private IEnumerator deathCoroutine()
     {
-        var material = _boxCollider.sharedMaterial;
-        material.bounciness = 0.3f; material.friction = 0.3f;
+        var material = _boxCollider.sharedMaterial; material.bounciness = 0.3f; material.friction = 0.3f;
         _boxCollider.enabled = false; _boxCollider.enabled = true;
-
         yield return new WaitForSeconds(deathDelay);
-
         material.bounciness = 0; material.friction = 0;
         SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
-    /* ######################################################### */
-
     private bool checkGrounded()
     {
-        Vector2 origin = _transform.position;
-        float radius = 0.2f;
-        Vector2 direction;
-        direction.x = 0; direction.y = -1;
-        float distance = 0.5f;
+        Vector2 origin = _transform.position; float radius = 0.2f;
+        Vector2 direction; direction.x = 0; direction.y = -1; float distance = 0.5f;
         LayerMask layerMask = LayerMask.GetMask("Platform");
-
         RaycastHit2D hitRec = Physics2D.CircleCast(origin, radius, direction, distance, layerMask);
         return hitRec.collider != null;
     }
 
     private void jump()
     {
-        Vector2 newVelocity;
-        newVelocity.x = _rigidbody.linearVelocity.x;
-        newVelocity.y = jumpSpeed;
-        _rigidbody.linearVelocity = newVelocity;
-
-        _animator.SetBool("IsJump", true);
-        jumpLeft -= 1;
+        Vector2 newVelocity; newVelocity.x = _rigidbody.linearVelocity.x; newVelocity.y = jumpSpeed;
+        _rigidbody.linearVelocity = newVelocity; _animator.SetBool("IsJump", true); jumpLeft -= 1;
         if (jumpLeft == 0) _animator.SetTrigger("IsJumpSecond");
-        else if (jumpLeft == 1)
-        {
-            if (!_isGrounded) _animator.SetTrigger("IsAirJump");
-            _animator.SetTrigger("IsJumpFirst");
-        }
+        else if (jumpLeft == 1) { if (!_isGrounded) _animator.SetTrigger("IsAirJump"); _animator.SetTrigger("IsJumpFirst"); }
     }
 
     private void climbJump()
     {
-        Vector2 realClimbJumpForce;
-        realClimbJumpForce.x = climbJumpForce.x * transform.localScale.x;
-        realClimbJumpForce.y = climbJumpForce.y;
+        Vector2 realClimbJumpForce; realClimbJumpForce.x = climbJumpForce.x * transform.localScale.x; realClimbJumpForce.y = climbJumpForce.y;
         _rigidbody.AddForce(realClimbJumpForce, ForceMode2D.Impulse);
-
-        _animator.SetTrigger("IsClimbJump");
-        _animator.SetTrigger("IsJumpFirst");
-
-        _isInputEnabled = false;
-        StartCoroutine(climbJumpCoroutine(_climbJumpDelay));
+        _animator.SetTrigger("IsClimbJump"); _animator.SetTrigger("IsJumpFirst");
+        _isInputEnabled = false; StartCoroutine(climbJumpCoroutine(_climbJumpDelay));
     }
 
     private IEnumerator climbJumpCoroutine(float delay)
     {
-        yield return new WaitForSeconds(delay);
-        _isInputEnabled = true;
-        _animator.ResetTrigger("IsClimbJump");
-
-        Vector3 newScale;
-        newScale.x = -transform.localScale.x;
-        newScale.y = 1; newScale.z = 1;
+        yield return new WaitForSeconds(delay); _isInputEnabled = true; _animator.ResetTrigger("IsClimbJump");
+        Vector3 newScale; newScale.x = -transform.localScale.x; newScale.y = 1; newScale.z = 1;
         transform.localScale = newScale;
     }
 
-    private void fall()
-    {
-        Vector2 newVelocity;
-        newVelocity.x = _rigidbody.linearVelocity.x;
-        newVelocity.y = -fallSpeed;
-        _rigidbody.linearVelocity = newVelocity;
-    }
+    private void fall() { Vector2 newVelocity; newVelocity.x = _rigidbody.linearVelocity.x; newVelocity.y = -fallSpeed; _rigidbody.linearVelocity = newVelocity; }
 
     private void sprint()
     {
-        _isInputEnabled = false;
-        _isSprintable = false;
-        _isSprintReset = false;
-
-        Vector2 newVelocity;
-        newVelocity.x = transform.localScale.x * (_isClimb ? sprintSpeed : -sprintSpeed);
-        newVelocity.y = 0;
+        _isInputEnabled = false; _isSprintable = false; _isSprintReset = false;
+        Vector2 newVelocity; newVelocity.x = transform.localScale.x * (_isClimb ? sprintSpeed : -sprintSpeed); newVelocity.y = 0;
         _rigidbody.linearVelocity = newVelocity;
-
-        if (_isClimb)
-        {
-            Vector3 newScale;
-            newScale.x = -transform.localScale.x;
-            newScale.y = 1; newScale.z = 1;
-            transform.localScale = newScale;
-        }
-
-        _animator.SetTrigger("IsSprint");
-        StartCoroutine(sprintCoroutine(sprintTime, sprintInterval));
+        if (_isClimb) { Vector3 newScale; newScale.x = -transform.localScale.x; newScale.y = 1; newScale.z = 1; transform.localScale = newScale; }
+        _animator.SetTrigger("IsSprint"); StartCoroutine(sprintCoroutine(sprintTime, sprintInterval));
     }
 
-    private IEnumerator sprintCoroutine(float sprintDelay, float sprintInterval)
-    {
-        yield return new WaitForSeconds(sprintDelay);
-        _isInputEnabled = true;
-        _isSprintable = true;
-        yield return new WaitForSeconds(sprintInterval);
-        _isSprintReset = true;
-    }
+    private IEnumerator sprintCoroutine(float sprintDelay, float sprintInterval) { yield return new WaitForSeconds(sprintDelay); _isInputEnabled = true; _isSprintable = true; yield return new WaitForSeconds(sprintInterval); _isSprintReset = true; }
 
     private void attack()
     {
-        Vector2 moveInput = moveAction.ReadValue<Vector2>();
-        float verticalDirection = moveInput.y;
-
-        // 0.5f deadzone threshold prevents accidental up/down attacks on joystick
+        Vector2 moveInput = moveAction.ReadValue<Vector2>(); float verticalDirection = moveInput.y;
         if (verticalDirection > 0.5f) attackUp();
         else if (verticalDirection < -0.5f && !_isGrounded) attackDown();
         else attackForward();
-
         _animator.ResetTrigger("IsJumpFirst");
     }
 
-    private void attackUp()
-    {
-        _animator.SetTrigger("IsAttackUp");
-        attackUpEffect.SetActive(true);
-        Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = 1;
-        StartCoroutine(attackCoroutine(attackUpEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackUpRecoil));
-    }
-
-    private void attackForward()
-    {
-        _animator.SetTrigger("IsAttack");
-        attackForwardEffect.SetActive(true);
-        Vector2 detectDirection; detectDirection.x = -transform.localScale.x; detectDirection.y = 0;
-        Vector2 recoil;
-        recoil.x = transform.localScale.x > 0 ? -attackForwardRecoil.x : attackForwardRecoil.x;
-        recoil.y = attackForwardRecoil.y;
-        StartCoroutine(attackCoroutine(attackForwardEffect, _attackEffectLifeTime, attackInterval, detectDirection, recoil));
-    }
-
-    private void attackDown()
-    {
-        _animator.SetTrigger("IsAttackDown");
-        attackDownEffect.SetActive(true);
-        Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = -1;
-        StartCoroutine(attackCoroutine(attackDownEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackDownRecoil));
-    }
+    private void attackUp() { _animator.SetTrigger("IsAttackUp"); attackUpEffect.SetActive(true); Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = 1; StartCoroutine(attackCoroutine(attackUpEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackUpRecoil)); }
+    private void attackForward() { _animator.SetTrigger("IsAttack"); attackForwardEffect.SetActive(true); Vector2 detectDirection; detectDirection.x = -transform.localScale.x; detectDirection.y = 0; Vector2 recoil; recoil.x = transform.localScale.x > 0 ? -attackForwardRecoil.x : attackForwardRecoil.x; recoil.y = attackForwardRecoil.y; StartCoroutine(attackCoroutine(attackForwardEffect, _attackEffectLifeTime, attackInterval, detectDirection, recoil)); }
+    private void attackDown() { _animator.SetTrigger("IsAttackDown"); attackDownEffect.SetActive(true); Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = -1; StartCoroutine(attackCoroutine(attackDownEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackDownRecoil)); }
 
     private IEnumerator attackCoroutine(GameObject attackEffect, float effectDelay, float attackInterval, Vector2 detectDirection, Vector2 attackRecoil)
     {
-        Vector2 origin = _transform.position;
-        float radius = 0.6f; float distance = 1.5f;
+        Vector2 origin = _transform.position; float radius = 0.6f; float distance = 1.5f;
         LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree");
-
         RaycastHit2D[] hitRecList = Physics2D.CircleCastAll(origin, radius, detectDirection, distance, layerMask);
 
         foreach (RaycastHit2D hitRec in hitRecList)
         {
-            GameObject obj = hitRec.collider.gameObject;
-            string layerName = LayerMask.LayerToName(obj.layer);
-
-            if (layerName == "Switch")
-            {
-                Switch swithComponent = obj.GetComponent<Switch>();
-                if (swithComponent != null) swithComponent.turnOn();
-            }
-            else if (layerName == "Enemy")
-            {
-                EnemyController enemyController = obj.GetComponent<EnemyController>();
-                if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); }
-                else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); };
-            }
+            GameObject obj = hitRec.collider.gameObject; string layerName = LayerMask.LayerToName(obj.layer);
+            if (layerName == "Switch") { Switch swithComponent = obj.GetComponent<Switch>(); if (swithComponent != null) swithComponent.turnOn(); }
+            else if (layerName == "Enemy") { EnemyController enemyController = obj.GetComponent<EnemyController>(); if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); } else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); }; }
             else if (layerName == "Projectile") { Destroy(obj); }
-            else if (layerName == "Tree")
-            {
-                RedTree tree = obj.GetComponent<RedTree>();
-                if (tree != null) tree.onHit();
-            }
+            else if (layerName == "Tree") { RedTree tree = obj.GetComponent<RedTree>(); if (tree != null) tree.onHit(); }
         }
 
         if (hitRecList.Length > 0) _rigidbody.linearVelocity = attackRecoil;
-
-        yield return new WaitForSeconds(effectDelay);
-        attackEffect.SetActive(false);
-        _isAttackable = false;
-        yield return new WaitForSeconds(attackInterval);
-        _isAttackable = true;
+        yield return new WaitForSeconds(effectDelay); attackEffect.SetActive(false);
+        _isAttackable = false; yield return new WaitForSeconds(attackInterval); _isAttackable = true;
     }
 
     public void heal(int amount) { if (health <= 0) return; health = Math.Min(health + amount, maxHealth); }
@@ -568,7 +395,7 @@ public class PlayerController : MonoBehaviour
         Meter meter = FindObjectOfType<Meter>();
         if (meter != null)
         {
-            meter.Value = lightCharge; // Meter.Value takes a float from 0 to 1
+            meter.Value = lightCharge;
         }
     }
 
