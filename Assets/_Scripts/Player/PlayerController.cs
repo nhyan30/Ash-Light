@@ -48,6 +48,14 @@ public class PlayerController : MonoBehaviour
     [Header("Interaction")]
     public Lamp nearbyLamp = null;
 
+    [Header("Combat Feel")]
+    [Tooltip("How long the game freezes on hit. 0.06 to 0.1 is ideal.")]
+    public float hitStopDuration = 0.06f;
+    [Tooltip("How long the screen shakes after the freeze.")]
+    public float shakeDuration = 0.1f;
+    [Tooltip("How violently the screen shakes.")]
+    public float shakeMagnitude = 0.15f;
+
     private bool _isGrounded;
     private bool _isClimb;
     private bool _isSprintable;
@@ -239,7 +247,6 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                // Not enough charge or on cooldown! Shake the meter!
                 Meter meter = FindObjectOfType<Meter>();
                 if (meter != null) meter.TriggerShake();
             }
@@ -329,18 +336,54 @@ public class PlayerController : MonoBehaviour
         LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree");
         RaycastHit2D[] hitRecList = Physics2D.CircleCastAll(origin, radius, detectDirection, distance, layerMask);
 
+        bool hitEnemy = false;
+
         foreach (RaycastHit2D hitRec in hitRecList)
         {
             GameObject obj = hitRec.collider.gameObject; string layerName = LayerMask.LayerToName(obj.layer);
             if (layerName == "Switch") { Switch swithComponent = obj.GetComponent<Switch>(); if (swithComponent != null) swithComponent.turnOn(); }
-            else if (layerName == "Enemy") { EnemyController enemyController = obj.GetComponent<EnemyController>(); if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); } else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); }; }
+            else if (layerName == "Enemy") { EnemyController enemyController = obj.GetComponent<EnemyController>(); if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); hitEnemy = true; } else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); hitEnemy = true; }; }
             else if (layerName == "Projectile") { Destroy(obj); }
             else if (layerName == "Tree") { RedTree tree = obj.GetComponent<RedTree>(); if (tree != null) tree.onHit(); }
         }
 
-        if (hitRecList.Length > 0) _rigidbody.linearVelocity = attackRecoil;
+        if (hitRecList.Length > 0)
+        {
+            _rigidbody.linearVelocity = attackRecoil;
+
+            if (hitEnemy)
+            {
+                // HOLLOW KNIGHT COMBAT FEEL:
+                // 1. Reset air actions (allows pogo bouncing and air dashes after hitting enemies)
+                jumpLeft = Mathf.Max(jumpLeft, 1);
+                _isSprintable = true;
+                _isSprintReset = true;
+
+                // 2. Hitstop (Freeze frame for impact)
+                yield return StartCoroutine(HitStop(hitStopDuration));
+
+                // 3. Screen shake (Starts right as freeze ends)
+                if (CameraShake.Instance != null)
+                {
+                    CameraShake.Instance.Shake(shakeDuration, shakeMagnitude);
+                }
+            }
+        }
+
         yield return new WaitForSeconds(effectDelay); attackEffect.SetActive(false);
         _isAttackable = false; yield return new WaitForSeconds(attackInterval); _isAttackable = true;
+    }
+
+    /// <summary>
+    /// Pauses the game briefly to give attacks weight. 
+    /// Preserves previous timeScale so it doesn't interfere with pause menus.
+    /// </summary>
+    private IEnumerator HitStop(float duration)
+    {
+        float previousTimeScale = Time.timeScale;
+        Time.timeScale = 0f;
+        yield return new WaitForSecondsRealtime(duration);
+        Time.timeScale = previousTimeScale;
     }
 
     public void heal(int amount) { if (health <= 0) return; health = Math.Min(health + amount, maxHealth); }

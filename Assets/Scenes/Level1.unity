@@ -9807,13 +9807,33 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
+      propertyPath: health
+      value: 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
+        type: 3}
+      propertyPath: m_Enabled
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
+        type: 3}
+      propertyPath: deathForce.x
+      value: -3
+      objectReference: {fileID: 0}
+    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
+        type: 3}
+      propertyPath: deathForce.y
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
+        type: 3}
       propertyPath: hurtRecoil.x
-      value: -5
+      value: -7
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.y
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
@@ -10190,6 +10210,24 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &758621006 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 714796347, guid: 3f189b4e844dd4c15bacde99d721494d,
+    type: 3}
+  m_PrefabInstance: {fileID: 1824840544}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &758621010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 758621006}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 81869b39655bb5d44806a7f392025f7b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &777892839
 GameObject:
   m_ObjectHideFlags: 0
@@ -27975,7 +28013,11 @@ PrefabInstance:
     - {fileID: 8804784630273602906, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
     - {fileID: 6627321884525279672, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 714796347, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 758621010}
   m_SourcePrefab: {fileID: 100100000, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
 --- !u!1 &1829128049
 GameObject:
