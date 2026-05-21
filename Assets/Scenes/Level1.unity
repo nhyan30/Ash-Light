@@ -6904,12 +6904,12 @@ PrefabInstance:
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.x
-      value: -5
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.y
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -7863,12 +7863,12 @@ PrefabInstance:
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.x
-      value: -5
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.y
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -9730,30 +9730,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1700498146}
     m_Modifications:
-    - target: {fileID: 3720960542313605640, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: m_SortingLayer
-      value: 7
-      objectReference: {fileID: 0}
-    - target: {fileID: 3720960542313605640, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: m_SortingLayerID
-      value: -921181645
-      objectReference: {fileID: 0}
-    - target: {fileID: 3720960542313605640, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 75fa61dceedace04bace7cfe8e5ef753, type: 2}
     - target: {fileID: 3720960542313605642, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: m_Name
       value: Enemy
-      objectReference: {fileID: 0}
-    - target: {fileID: 3720960542313605643, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: m_RootOrder
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3720960542313605643, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
@@ -9809,31 +9789,6 @@ PrefabInstance:
         type: 3}
       propertyPath: health
       value: 10
-      objectReference: {fileID: 0}
-    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: deathForce.x
-      value: -3
-      objectReference: {fileID: 0}
-    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: deathForce.y
-      value: 4
-      objectReference: {fileID: 0}
-    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: hurtRecoil.x
-      value: -7
-      objectReference: {fileID: 0}
-    - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
-        type: 3}
-      propertyPath: hurtRecoil.y
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
@@ -10111,12 +10066,12 @@ PrefabInstance:
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.x
-      value: -5
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.y
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -18605,12 +18560,12 @@ PrefabInstance:
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.x
-      value: -5
+      value: -10
       objectReference: {fileID: 0}
     - target: {fileID: 4297464714948304338, guid: aa1799629b988461caedcaae1c13d103,
         type: 3}
       propertyPath: hurtRecoil.y
-      value: 2
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -27849,6 +27804,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1410729049005502, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1914131801400352, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
       propertyPath: m_Name
       value: Player
@@ -27908,6 +27867,36 @@ PrefabInstance:
       propertyPath: m_Color.r
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 212048881851868624, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SortingLayer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 212048881851868624, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SortingLayerID
+      value: -612842365
+      objectReference: {fileID: 0}
+    - target: {fileID: 212885630110143478, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SortingLayer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 212885630110143478, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SortingLayerID
+      value: -612842365
+      objectReference: {fileID: 0}
+    - target: {fileID: 212928697381214736, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SortingLayer
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 212928697381214736, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_SortingLayerID
+      value: -612842365
+      objectReference: {fileID: 0}
     - target: {fileID: 1270354103354152810, guid: 3f189b4e844dd4c15bacde99d721494d,
         type: 3}
       propertyPath: m_Color.b
@@ -27938,6 +27927,12 @@ PrefabInstance:
       propertyPath: maxLightCharge
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: hitEffectPrefab
+      value: 
+      objectReference: {fileID: 749437243845683269, guid: 8c9030fffca04454a930afde8bc1721e,
+        type: 3}
     - target: {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d,
         type: 3}
       propertyPath: spotLight

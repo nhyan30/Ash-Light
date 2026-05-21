@@ -34,6 +34,10 @@ public class PlayerController : MonoBehaviour
     public GameObject attackForwardEffect;
     public GameObject attackDownEffect;
 
+    [Header("Hit Effect (Hollow Knight Style)")]
+    [Tooltip("A prefab that spawns at the exact edge where the nail hits an object. Should point RIGHT by default.")]
+    public GameObject hitEffectPrefab;
+
     [Header("Light Power")]
     [Range(0f, 1f)]
     public float lightCharge = 0f;
@@ -333,7 +337,7 @@ public class PlayerController : MonoBehaviour
     private IEnumerator attackCoroutine(GameObject attackEffect, float effectDelay, float attackInterval, Vector2 detectDirection, Vector2 attackRecoil)
     {
         Vector2 origin = _transform.position; float radius = 0.6f; float distance = 1.5f;
-        LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree");
+        LayerMask layerMask = LayerMask.GetMask("Enemy") | LayerMask.GetMask("Trap") | LayerMask.GetMask("Switch") | LayerMask.GetMask("Projectile") | LayerMask.GetMask("Tree") | LayerMask.GetMask("Wall");
         RaycastHit2D[] hitRecList = Physics2D.CircleCastAll(origin, radius, detectDirection, distance, layerMask);
 
         bool hitEnemy = false;
@@ -341,6 +345,25 @@ public class PlayerController : MonoBehaviour
         foreach (RaycastHit2D hitRec in hitRecList)
         {
             GameObject obj = hitRec.collider.gameObject; string layerName = LayerMask.LayerToName(obj.layer);
+
+            // Spawn effect on the edge of the struck object
+            if (hitEffectPrefab != null &&
+               (layerName == "Enemy" || layerName == "Wall" /*|| layerName == "Tree" || layerName == "Switch" || layerName == "Trap" || layerName == "Projectile"*/))
+            {
+                // The exact point on the collider's edge where the cast hit
+                Vector2 hitPoint = hitRec.point;
+
+                // Direction from player to the hit point (makes the slash point "into" the enemy)
+                Vector2 dirToHit = (hitPoint - origin).normalized;
+
+                // Calculate rotation. (Assumes the effect sprite points RIGHT at 0 degrees)
+                float angle = Mathf.Atan2(dirToHit.y, dirToHit.x) * Mathf.Rad2Deg;
+                Quaternion hitRotation = Quaternion.Euler(0, 0, angle);
+
+                Instantiate(hitEffectPrefab, hitPoint, hitRotation);
+            }
+            // --------------------------------
+
             if (layerName == "Switch") { Switch swithComponent = obj.GetComponent<Switch>(); if (swithComponent != null) swithComponent.turnOn(); }
             else if (layerName == "Enemy") { EnemyController enemyController = obj.GetComponent<EnemyController>(); if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); hitEnemy = true; } else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); hitEnemy = true; }; }
             else if (layerName == "Projectile") { Destroy(obj); }
