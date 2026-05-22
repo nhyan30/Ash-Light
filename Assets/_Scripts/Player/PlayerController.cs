@@ -268,13 +268,22 @@ public class PlayerController : MonoBehaviour
     }
 
     private IEnumerator deathCoroutine()
-    {
-        var material = _boxCollider.sharedMaterial; material.bounciness = 0.3f; material.friction = 0.3f;
-        _boxCollider.enabled = false; _boxCollider.enabled = true;
-        yield return new WaitForSeconds(deathDelay);
-        material.bounciness = 0; material.friction = 0;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-    }
+{
+    var material = _boxCollider.sharedMaterial;
+    material.bounciness = 0.3f;
+    material.friction = 0.3f;
+    _boxCollider.enabled = false;
+    _boxCollider.enabled = true;
+    yield return new WaitForSeconds(deathDelay);
+    material.bounciness = 0;
+    material.friction = 0;
+
+    // ── CHANGED: respawn at checkpoint instead of restarting the scene ──
+    if (RespawnManager.Instance != null)
+        RespawnManager.Instance.RespawnPlayer();
+    else
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);   // fallback
+}
 
     private bool checkGrounded()
     {
@@ -412,6 +421,65 @@ public class PlayerController : MonoBehaviour
     public void heal(int amount) { if (health <= 0) return; health = Math.Min(health + amount, maxHealth); }
     public void healFullAnimated() { if (health <= 0 || health >= maxHealth) return; StartCoroutine(healFullCoroutine()); }
     private IEnumerator healFullCoroutine() { int targetHealth = maxHealth; while (health < targetHealth) { health++; yield return new WaitForSeconds(0.2f); } }
+
+    /// <summary>
+    /// Called by RespawnManager after the death animation.
+    /// Resets every piece of player state so the character is
+    /// ready to play again at the checkpoint.
+    /// </summary>
+    public void Respawn(Vector3 position, int savedHealth, float savedCharge)
+    {
+        // 1. Stop every running coroutine (hurt-recover, attack cooldowns, hitstop, etc.)
+        StopAllCoroutines();
+
+        // 2. Safety: reset time scale in case death happened during hitstop
+        Time.timeScale = 1f;
+
+        // 3. Restore position
+        _transform.position = position;
+
+        // 4. Restore health & charge
+        health = savedHealth;
+        lightCharge = savedCharge;
+        UpdateLightMeter();
+
+        // 5. Reset physics
+        _rigidbody.linearVelocity = Vector2.zero;
+        _rigidbody.gravityScale = 1;
+
+        // 6. Reset visuals
+        _spriteRenderer.color = Color.white;
+
+        // 7. Reset collision layer
+        gameObject.layer = LayerMask.NameToLayer("Player");
+
+        // 8. Reset all gameplay flags
+        _isInputEnabled = true;
+        _isClimb = false;
+        _isSprintable = true;
+        _isSprintReset = true;
+        _isAttackable = true;
+        _isFalling = false;
+        isMovementFrozen = false;
+        _isLightUsable = true;
+        jumpLeft = 2;
+
+        // 9. Deactivate attack VFX (they might still be on)
+        attackUpEffect.SetActive(false);
+        attackForwardEffect.SetActive(false);
+        attackDownEffect.SetActive(false);
+
+        // 10. Reset the physics material the death coroutine modified
+        var material = _boxCollider.sharedMaterial;
+        material.bounciness = 0;
+        material.friction = 0;
+        _boxCollider.enabled = false;
+        _boxCollider.enabled = true;          // re-enable to apply material
+
+        // 11. Reset the animator back to its default state
+        _animator.Rebind();
+        _animator.Update(0f);
+    }
 
     /* ############### LIGHT & DIALOGUE METHODS ############### */
 
