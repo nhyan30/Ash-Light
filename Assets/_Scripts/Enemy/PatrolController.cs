@@ -168,7 +168,7 @@ public class PatrolController : EnemyController
         newForce.y = deathForce.y;
         _rigidbody.AddForce(newForce, ForceMode2D.Impulse);
 
-        StartCoroutine(fadeCoroutine());
+        //StartCoroutine(fadeCoroutine());
     }
 
     private IEnumerator fadeCoroutine()
