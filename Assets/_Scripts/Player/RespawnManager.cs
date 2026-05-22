@@ -10,6 +10,10 @@ public class RespawnManager : MonoBehaviour
     private float _checkpointCharge;
     private bool _hasCheckpoint = false;
 
+    // ── NEW: health & charge the player had right before the killing blow ──
+    private int _preDeathHealth;
+    private float _preDeathCharge;
+
     void Awake()
     {
         if (Instance != null && Instance != this)
@@ -22,17 +26,20 @@ public class RespawnManager : MonoBehaviour
 
     void Start()
     {
-        // Default checkpoint = player's starting position/health/charge
         GameObject player = GlobalController.Instance?.player;
         if (player != null && !_hasCheckpoint)
         {
             PlayerController pc = player.GetComponent<PlayerController>();
             SaveCheckpoint(player.transform.position, pc.health, pc.lightCharge);
+
+            // Also initialise pre-death state so the very first death works
+            _preDeathHealth = pc.health;
+            _preDeathCharge = pc.lightCharge;
         }
     }
 
     /// <summary>
-    /// Saves a checkpoint the player will respawn at.
+    /// Saves a checkpoint position (from Checkpoint triggers / Lamps).
     /// </summary>
     public void SaveCheckpoint(Vector3 position, int health, float charge)
     {
@@ -43,19 +50,31 @@ public class RespawnManager : MonoBehaviour
     }
 
     /// <summary>
+    /// Called right BEFORE damage is applied so we always know
+    /// the player's last alive health and charge.
+    /// </summary>
+    public void SavePreDeathState(int health, float charge)
+    {
+        _preDeathHealth = health;
+        _preDeathCharge = charge;
+    }
+
+    /// <summary>
     /// Called after the death animation finishes.
-    /// Teleports the player back and restores saved state.
+    /// Respawns at the checkpoint position but with the
+    /// health & charge the player had right before dying.
     /// </summary>
     public void RespawnPlayer()
     {
         if (!_hasCheckpoint)
         {
-            // No checkpoint yet – fall back to full scene restart
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
             return;
         }
 
         PlayerController player = GlobalController.Instance.player.GetComponent<PlayerController>();
-        player.Respawn(_checkpointPosition, _checkpointHealth, _checkpointCharge);
+
+        // Use _checkpointPosition for WHERE, but _preDeathHealth / _preDeathCharge for STATS
+        player.Respawn(_checkpointPosition, _preDeathHealth, _preDeathCharge);
     }
 }

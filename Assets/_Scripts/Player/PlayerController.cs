@@ -164,6 +164,10 @@ public class PlayerController : MonoBehaviour
 
     public void hurt(int damage)
     {
+        // ── NEW: snapshot health & charge BEFORE damage is applied ──
+        if (RespawnManager.Instance != null)
+            RespawnManager.Instance.SavePreDeathState(health, lightCharge);
+
         gameObject.layer = LayerMask.NameToLayer("PlayerInvulnerable");
         health = Math.Max(health - damage, 0);
         if (health == 0) { die(); return; }
