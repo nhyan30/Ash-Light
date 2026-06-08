@@ -31,8 +31,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 5.7, y: 3.94, z: -10}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 0.2, y: 0.2, z: 0.2}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -80,12 +80,13 @@ SpriteRenderer:
   m_SortingLayerID: -921181645
   m_SortingLayer: 7
   m_SortingOrder: 0
-  m_Sprite: {fileID: 21300000, guid: 165152424fdd34c2890576da528bc5a3, type: 2}
+  m_Sprite: {fileID: -4166186860060789912, guid: d4a9eb052c369184caac3987c3b41547,
+    type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.05, y: 1.31}
+  m_Size: {x: 8.21, y: 6.79}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -125,17 +126,17 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0, y: 0.04447031}
+  m_Offset: {x: 0.0038700104, y: -0.013401628}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 1.27, y: 1.04}
-    newSize: {x: 1.05, y: 1.31}
+    oldSize: {x: 8.21, y: 6.79}
+    newSize: {x: 8.21, y: 6.79}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 1.05, y: 1.2210593}
+  m_Size: {x: 8.280354, y: 6.8554277}
   m_EdgeRadius: 0
 --- !u!50 &3720960542313605641
 Rigidbody2D:
@@ -199,13 +200,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   health: 3
-  detectDistance: 3
+  detectDistance: 5
   damageToPlayer: 1
-  hurtRecoil: {x: -10, y: 0}
+  hurtRecoil: {x: -25, y: 0}
   hurtRecoilTime: 0.2
-  deathForce: {x: -3, y: 4}
+  deathForce: {x: -10, y: 4}
   destroyDelay: 3
-  walkSpeed: 2
+  walkSpeed: 3
   edgeSafeDistance: 0.5
   behaveIntervalLeast: 1
   behaveIntervalMost: 3

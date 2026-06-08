@@ -131,7 +131,7 @@ public class PatrolController : EnemyController
 
     public void walk(float move)
     {
-        int direction = move > 0 ? 1 : move < 0 ? -1 : 0;
+        float direction = move > 0 ? 0.2f : move < 0 ? -0.2f : 0;
 
         float newWalkSpeed = (direction == _reachEdge) ? 0 : direction * walkSpeed;
 
@@ -168,17 +168,16 @@ public class PatrolController : EnemyController
         newForce.y = deathForce.y;
         _rigidbody.AddForce(newForce, ForceMode2D.Impulse);
 
-        //StartCoroutine(fadeCoroutine());
+        StartCoroutine(fadeCoroutine());
     }
 
     private IEnumerator fadeCoroutine()
     {
-
         while (destroyDelay > 0)
         {
             destroyDelay -= Time.deltaTime;
 
-            if (_spriteRenderer.color.a > 0)
+            if (_spriteRenderer.color.a > 0.8f)
             {
                 Color newColor = _spriteRenderer.color;
                 newColor.a -= Time.deltaTime / destroyDelay;
@@ -187,7 +186,7 @@ public class PatrolController : EnemyController
             }
         }
 
-        Destroy(gameObject);
+        //Destroy(gameObject);
     }
 
     /* ######################################################### */

@@ -7,7 +7,7 @@ AnimationClip:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Chase
-  serializedVersion: 6
+  serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
   m_UseHighQualityCurve: 1
@@ -18,17 +18,22 @@ AnimationClip:
   m_ScaleCurves: []
   m_FloatCurves: []
   m_PPtrCurves:
-  - curve:
+  - serializedVersion: 2
+    curve:
     - time: 0
-      value: {fileID: 21300000, guid: deb4b6e53fb0840ec9b2f670bd8a97f3, type: 2}
+      value: {fileID: -7465298718086667714, guid: 92279aeef170df841a783d3def4195cc,
+        type: 3}
     - time: 0.083333336
-      value: {fileID: 21300000, guid: 54cc0f281c27645b7bc682f676ffabce, type: 2}
+      value: {fileID: 645641010318831880, guid: a0059abbd3d1ef64e970b4eb172776b9,
+        type: 3}
     - time: 0.16666667
-      value: {fileID: 21300000, guid: a5f9bd29134e34360a780bb8e94fc0bf, type: 2}
+      value: {fileID: 385631948886553129, guid: a9add12782552794f8857f0f67903fc8,
+        type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
     script: {fileID: 0}
+    flags: 2
   m_SampleRate: 12
   m_WrapMode: 0
   m_Bounds:
@@ -43,10 +48,12 @@ AnimationClip:
       typeID: 212
       customType: 23
       isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: deb4b6e53fb0840ec9b2f670bd8a97f3, type: 2}
-    - {fileID: 21300000, guid: 54cc0f281c27645b7bc682f676ffabce, type: 2}
-    - {fileID: 21300000, guid: a5f9bd29134e34360a780bb8e94fc0bf, type: 2}
+    - {fileID: -7465298718086667714, guid: 92279aeef170df841a783d3def4195cc, type: 3}
+    - {fileID: 645641010318831880, guid: a0059abbd3d1ef64e970b4eb172776b9, type: 3}
+    - {fileID: 385631948886553129, guid: a9add12782552794f8857f0f67903fc8, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
