@@ -291,11 +291,11 @@ public class PlayerController : MonoBehaviour
 
     private bool checkGrounded()
     {
-        Vector2 origin = _transform.position; float radius = 0.2f;
-        Vector2 direction; direction.x = 0; direction.y = -1; float distance = 0.5f;
+        Bounds bounds = _boxCollider.bounds;
+        Vector2 origin = new Vector2(bounds.center.x,bounds.min.y + 0.05f);
+        float radius = bounds.extents.x * 0.8f;
         LayerMask layerMask = LayerMask.GetMask("Platform");
-        RaycastHit2D hitRec = Physics2D.CircleCast(origin, radius, direction, distance, layerMask);
-        return hitRec.collider != null;
+        return Physics2D.OverlapCircle(origin, radius, layerMask);
     }
 
     private void jump()
