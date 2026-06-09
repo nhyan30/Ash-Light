@@ -208,7 +208,7 @@ public class PlayerController : MonoBehaviour
         {
             _animator.SetBool("IsJump", false); _animator.ResetTrigger("IsJumpFirst");
             _animator.ResetTrigger("IsJumpSecond"); _animator.SetBool("IsDown", false);
-            jumpLeft = 2; _isClimb = false; _isSprintable = true;
+            jumpLeft = 1; _isClimb = false; _isSprintable = true;
         }
         else if (_isClimb) { jumpLeft = 1; }
     }
@@ -302,8 +302,21 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 newVelocity; newVelocity.x = _rigidbody.linearVelocity.x; newVelocity.y = jumpSpeed;
         _rigidbody.linearVelocity = newVelocity; _animator.SetBool("IsJump", true); jumpLeft -= 1;
-        if (jumpLeft == 0) _animator.SetTrigger("IsJumpSecond");
-        else if (jumpLeft == 1) { if (!_isGrounded) _animator.SetTrigger("IsAirJump"); _animator.SetTrigger("IsJumpFirst"); }
+        // Double-jump animation logic
+        /*
+        if (jumpLeft == 0)
+        {
+            _animator.SetTrigger("IsJumpSecond");
+        }
+        else if (jumpLeft == 1)
+        {
+            if (!_isGrounded) _animator.SetTrigger("IsAirJump");
+            _animator.SetTrigger("IsJumpFirst");
+        }
+        */
+
+        // Single-jump animation
+        _animator.SetTrigger("IsJumpFirst");
     }
 
     private void climbJump()
@@ -466,7 +479,7 @@ public class PlayerController : MonoBehaviour
         _isFalling = false;
         isMovementFrozen = false;
         _isLightUsable = true;
-        jumpLeft = 2;
+        jumpLeft = 1;
 
         // 9. Deactivate attack VFX (they might still be on)
         attackUpEffect.SetActive(false);
