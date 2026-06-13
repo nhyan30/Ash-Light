@@ -272,27 +272,27 @@ public class PlayerController : MonoBehaviour
     }
 
     private IEnumerator deathCoroutine()
-{
-    var material = _boxCollider.sharedMaterial;
-    material.bounciness = 0.3f;
-    material.friction = 0.3f;
-    _boxCollider.enabled = false;
-    _boxCollider.enabled = true;
-    yield return new WaitForSeconds(deathDelay);
-    material.bounciness = 0;
-    material.friction = 0;
+    {
+        var material = _boxCollider.sharedMaterial;
+        material.bounciness = 0.3f;
+        material.friction = 0.3f;
+        _boxCollider.enabled = false;
+        _boxCollider.enabled = true;
+        yield return new WaitForSeconds(deathDelay);
+        material.bounciness = 0;
+        material.friction = 0;
 
-    // ── CHANGED: respawn at checkpoint instead of restarting the scene ──
-    if (RespawnManager.Instance != null)
-        RespawnManager.Instance.RespawnPlayer();
-    else
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);   // fallback
-}
+        // ── CHANGED: respawn at checkpoint instead of restarting the scene ──
+        if (RespawnManager.Instance != null)
+            RespawnManager.Instance.RespawnPlayer();
+        else
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);   // fallback
+    }
 
     private bool checkGrounded()
     {
         Bounds bounds = _boxCollider.bounds;
-        Vector2 origin = new Vector2(bounds.center.x,bounds.min.y + 0.05f);
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y + 0.05f);
         float radius = bounds.extents.x * 0.8f;
         LayerMask layerMask = LayerMask.GetMask("Platform");
         return Physics2D.OverlapCircle(origin, radius, layerMask);

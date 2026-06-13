@@ -842,6 +842,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 714796347, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 714796350, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
       propertyPath: m_AllowMSAA
       value: 0
@@ -918,6 +922,16 @@ PrefabInstance:
       propertyPath: m_SortingLayerID
       value: -971788651
       objectReference: {fileID: 0}
+    - target: {fileID: 212068002784202998, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+    - target: {fileID: 1684870050689199062, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
         type: 3}
       propertyPath: health
@@ -948,6 +962,11 @@ PrefabInstance:
       propertyPath: interactAction.m_Name
       value: Interact
       objectReference: {fileID: 0}
+    - target: {fileID: 2050693661772139081, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 5137235074185728620, guid: 3f189b4e844dd4c15bacde99d721494d,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -962,6 +981,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_LocalPosition.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6475578620859502023, guid: 3f189b4e844dd4c15bacde99d721494d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents:
     - {fileID: 4973887223654764353, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}

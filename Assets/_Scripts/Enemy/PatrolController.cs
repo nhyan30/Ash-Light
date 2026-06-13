@@ -131,7 +131,7 @@ public class PatrolController : EnemyController
 
     public void walk(float move)
     {
-        float direction = move > 0 ? 0.2f : move < 0 ? -0.2f : 0;
+        float direction = move > 0 ? 1 : move < 0 ? -1 : 0;
 
         float newWalkSpeed = (direction == _reachEdge) ? 0 : direction * walkSpeed;
 
