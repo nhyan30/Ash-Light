@@ -177,7 +177,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e6894a4b890504c2590425ec8776b970, type: 3}
+  m_Sprite: {fileID: 7239635213397365866, guid: e158e4040da05b248808051a4f111f5a,
+    type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -587,7 +588,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e6894a4b890504c2590425ec8776b970, type: 3}
+  m_Sprite: {fileID: 9191903810115108093, guid: e158e4040da05b248808051a4f111f5a,
+    type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -1265,8 +1267,10 @@ MonoBehaviour:
   heart3: {fileID: 1278461824}
   heart4: {fileID: 1084494486}
   heart5: {fileID: 576177921}
-  healthFull: {fileID: 21300000, guid: e6894a4b890504c2590425ec8776b970, type: 3}
-  healthEmpty: {fileID: 21300000, guid: c4f55ba523a8144d992ea078d731b143, type: 3}
+  healthFull: {fileID: 7239635213397365866, guid: e158e4040da05b248808051a4f111f5a,
+    type: 3}
+  healthEmpty: {fileID: 5762522858651184052, guid: c3dfd97f58e0a0043be22be760a4126e,
+    type: 3}
   foodCountText: {fileID: 331045567}
   redPowderCountText: {fileID: 642427309}
 --- !u!114 &504633730
@@ -1731,7 +1735,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e6894a4b890504c2590425ec8776b970, type: 3}
+  m_Sprite: {fileID: -7580397438004522341, guid: e158e4040da05b248808051a4f111f5a,
+    type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -2329,7 +2334,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e6894a4b890504c2590425ec8776b970, type: 3}
+  m_Sprite: {fileID: 1987264566340968446, guid: e158e4040da05b248808051a4f111f5a,
+    type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -2453,7 +2459,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: e6894a4b890504c2590425ec8776b970, type: 3}
+  m_Sprite: {fileID: 1987264566340968446, guid: e158e4040da05b248808051a4f111f5a,
+    type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3878,7 +3885,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &2050303383
 RectTransform:
   m_ObjectHideFlags: 0
