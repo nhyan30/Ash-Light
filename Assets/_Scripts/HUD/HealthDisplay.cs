@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -12,6 +13,10 @@ public class HealthDisplay : MonoBehaviour
 
     public Sprite healthFull;
     public Sprite healthEmpty;
+
+    [Header("Collectible UI")]
+    public TextMeshProUGUI foodCountText;
+    public TextMeshProUGUI redPowderCountText;
 
     private Image[] _hearts;
     private PlayerController playerController;
@@ -38,6 +43,13 @@ public class HealthDisplay : MonoBehaviour
 
         for (int i = Mathf.Min(healthRemain, _hearts.Length); i < _hearts.Length; ++i)
             _hearts[i].sprite = healthEmpty;
+
+        // ── Update Collectible Counts ──
+        if (foodCountText != null)
+            foodCountText.text = playerController.foodCount.ToString();
+
+        if (redPowderCountText != null)
+            redPowderCountText.text = playerController.redPowderCount.ToString();
     }
 
     public void StartRedPowerAnimation()
@@ -47,7 +59,6 @@ public class HealthDisplay : MonoBehaviour
 
     private IEnumerator RedPowerAnimationCoroutine()
     {
-        //yield return new WaitForSeconds(.5f);
         playerController.healFullAnimated();
         yield break;
     }

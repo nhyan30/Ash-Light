@@ -34,17 +34,14 @@ public class PlayerController : MonoBehaviour
     public GameObject attackForwardEffect;
     public GameObject attackDownEffect;
 
-    [Header("Hit Effect (Hollow Knight Style)")]
-    [Tooltip("A prefab that spawns at the exact edge where the nail hits an object. Should point RIGHT by default.")]
+    [Header("Hit Effect")]
     public GameObject hitEffectPrefab;
 
     [Header("Light Power")]
     [Range(0f, 1f)]
     public float lightCharge = 0f;
     public float maxLightCharge = 1f;
-    [Tooltip("How much meter is consumed when using Light Power or interacting with a Lamp.")]
     public float lightCost = 0.3f;
-    [Tooltip("How much meter is gained per enemy hit (0.5 means 2 hits = full).")]
     public float chargePerEnemy = 0.5f;
     public float lightCooldown = 1.0f;
     private bool _isLightUsable = true;
@@ -52,12 +49,13 @@ public class PlayerController : MonoBehaviour
     [Header("Interaction")]
     public Lamp nearbyLamp = null;
 
+    [Header("Collectibles")]
+    public int foodCount = 0;
+    public int redPowderCount = 0;
+
     [Header("Combat Feel")]
-    [Tooltip("How long the game freezes on hit. 0.06 to 0.1 is ideal.")]
     public float hitStopDuration = 0.06f;
-    [Tooltip("How long the screen shakes after the freeze.")]
     public float shakeDuration = 0.1f;
-    [Tooltip("How violently the screen shakes.")]
     public float shakeMagnitude = 0.15f;
 
     private bool _isGrounded;
@@ -85,6 +83,10 @@ public class PlayerController : MonoBehaviour
     public InputAction attackAction;
     public InputAction interactAction;
 
+    // Consumable actions
+    private InputAction useFoodAction;
+    private InputAction useRedPowderAction;
+
     private void SetupInput()
     {
         moveAction = new InputAction("Move", binding: "<Gamepad>/leftStick");
@@ -109,6 +111,10 @@ public class PlayerController : MonoBehaviour
 
         interactAction = new InputAction("Interact", binding: "<Keyboard>/u");
         interactAction.AddBinding("<Gamepad>/buttonNorth");
+
+        // ── NEW: Consumable Inputs ──
+        useFoodAction = new InputAction("UseFood", binding: "<Keyboard>/i");
+        useRedPowderAction = new InputAction("UseRedPowder", binding: "<Keyboard>/o");
     }
 
     private void Awake() { SetupInput(); }
@@ -117,12 +123,14 @@ public class PlayerController : MonoBehaviour
     {
         moveAction.Enable(); jumpAction.Enable(); sprintAction.Enable();
         attackAction.Enable(); interactAction.Enable();
+        useFoodAction.Enable(); useRedPowderAction.Enable();
     }
 
     private void OnDisable()
     {
         moveAction.Disable(); jumpAction.Disable(); sprintAction.Disable();
         attackAction.Disable(); interactAction.Disable();
+        useFoodAction.Disable(); useRedPowderAction.Disable();
     }
 
     private void Start()
@@ -142,7 +150,7 @@ public class PlayerController : MonoBehaviour
         updatePlayerState();
         if (_isInputEnabled)
         {
-            move(); jumpControl(); fallControl(); sprintControl(); attackControl(); InteractionControl();
+            move(); jumpControl(); fallControl(); sprintControl(); attackControl(); InteractionControl(); ItemControl();
         }
     }
 
@@ -164,7 +172,6 @@ public class PlayerController : MonoBehaviour
 
     public void hurt(int damage)
     {
-        // ── NEW: snapshot health & charge BEFORE damage is applied ──
         if (RespawnManager.Instance != null)
             RespawnManager.Instance.SavePreDeathState(health, lightCharge);
 
@@ -261,6 +268,28 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    // ── NEW: Consumable Inputs ──
+    private void ItemControl()
+    {
+        if (useFoodAction.WasPressedThisFrame())
+        {
+            if (foodCount > 0 && health < maxHealth)
+            {
+                foodCount--;
+                heal(1);
+            }
+        }
+
+        if (useRedPowderAction.WasPressedThisFrame())
+        {
+            if (redPowderCount > 0 && health < maxHealth)
+            {
+                redPowderCount--;
+                healFullAnimated();
+            }
+        }
+    }
+
     private void die()
     {
         _animator.SetTrigger("IsDead"); _isInputEnabled = false;
@@ -282,11 +311,10 @@ public class PlayerController : MonoBehaviour
         material.bounciness = 0;
         material.friction = 0;
 
-        // ── CHANGED: respawn at checkpoint instead of restarting the scene ──
         if (RespawnManager.Instance != null)
             RespawnManager.Instance.RespawnPlayer();
         else
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);   // fallback
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
     }
 
     private bool checkGrounded()
@@ -302,20 +330,6 @@ public class PlayerController : MonoBehaviour
     {
         Vector2 newVelocity; newVelocity.x = _rigidbody.linearVelocity.x; newVelocity.y = jumpSpeed;
         _rigidbody.linearVelocity = newVelocity; _animator.SetBool("IsJump", true); jumpLeft -= 1;
-        // Double-jump animation logic
-        /*
-        if (jumpLeft == 0)
-        {
-            _animator.SetTrigger("IsJumpSecond");
-        }
-        else if (jumpLeft == 1)
-        {
-            if (!_isGrounded) _animator.SetTrigger("IsAirJump");
-            _animator.SetTrigger("IsJumpFirst");
-        }
-        */
-
-        // Single-jump animation
         _animator.SetTrigger("IsJumpFirst");
     }
 
@@ -372,28 +386,20 @@ public class PlayerController : MonoBehaviour
         {
             GameObject obj = hitRec.collider.gameObject; string layerName = LayerMask.LayerToName(obj.layer);
 
-            // Spawn effect on the edge of the struck object
             if (hitEffectPrefab != null &&
-               (layerName == "Enemy" || layerName == "Wall" /*|| layerName == "Tree" || layerName == "Switch" || layerName == "Trap" || layerName == "Projectile"*/))
+               (layerName == "Enemy" || layerName == "Wall"))
             {
-                // The exact point on the collider's edge where the cast hit
                 Vector2 hitPoint = hitRec.point;
-
-                // Direction from player to the hit point (makes the slash point "into" the enemy)
                 Vector2 dirToHit = (hitPoint - origin).normalized;
-
-                // Calculate rotation. (Assumes the effect sprite points RIGHT at 0 degrees)
                 float angle = Mathf.Atan2(dirToHit.y, dirToHit.x) * Mathf.Rad2Deg;
                 Quaternion hitRotation = Quaternion.Euler(0, 0, angle);
-
                 Instantiate(hitEffectPrefab, hitPoint, hitRotation);
             }
-            // --------------------------------
 
             if (layerName == "Switch") { Switch swithComponent = obj.GetComponent<Switch>(); if (swithComponent != null) swithComponent.turnOn(); }
             else if (layerName == "Enemy") { EnemyController enemyController = obj.GetComponent<EnemyController>(); if (enemyController != null) { enemyController.hurt(1); AddLightCharge(); hitEnemy = true; } else { Move enemy = (Move)obj.GetComponentInParent<Move>(); enemy.hurt(1); AddLightCharge(); hitEnemy = true; }; }
             else if (layerName == "Projectile") { Destroy(obj); }
-            else if (layerName == "Tree") { RedTree tree = obj.GetComponent<RedTree>(); if (tree != null) tree.onHit(); }
+            else if (layerName == "Tree") { BloodTree tree = obj.GetComponent<BloodTree>(); if (tree != null) tree.onHit(); }
         }
 
         if (hitRecList.Length > 0)
@@ -402,16 +408,12 @@ public class PlayerController : MonoBehaviour
 
             if (hitEnemy)
             {
-                // HOLLOW KNIGHT COMBAT FEEL:
-                // 1. Reset air actions (allows pogo bouncing and air dashes after hitting enemies)
                 jumpLeft = Mathf.Max(jumpLeft, 1);
                 _isSprintable = true;
                 _isSprintReset = true;
 
-                // 2. Hitstop (Freeze frame for impact)
                 yield return StartCoroutine(HitStop(hitStopDuration));
 
-                // 3. Screen shake (Starts right as freeze ends)
                 if (CameraShake.Instance != null)
                 {
                     CameraShake.Instance.Shake(shakeDuration, shakeMagnitude);
@@ -423,10 +425,6 @@ public class PlayerController : MonoBehaviour
         _isAttackable = false; yield return new WaitForSeconds(attackInterval); _isAttackable = true;
     }
 
-    /// <summary>
-    /// Pauses the game briefly to give attacks weight. 
-    /// Preserves previous timeScale so it doesn't interfere with pause menus.
-    /// </summary>
     private IEnumerator HitStop(float duration)
     {
         float previousTimeScale = Time.timeScale;
@@ -439,38 +437,18 @@ public class PlayerController : MonoBehaviour
     public void healFullAnimated() { if (health <= 0 || health >= maxHealth) return; StartCoroutine(healFullCoroutine()); }
     private IEnumerator healFullCoroutine() { int targetHealth = maxHealth; while (health < targetHealth) { health++; yield return new WaitForSeconds(0.2f); } }
 
-    /// <summary>
-    /// Called by RespawnManager after the death animation.
-    /// Resets every piece of player state so the character is
-    /// ready to play again at the checkpoint.
-    /// </summary>
     public void Respawn(Vector3 position, int savedHealth, float savedCharge)
     {
-        // 1. Stop every running coroutine (hurt-recover, attack cooldowns, hitstop, etc.)
         StopAllCoroutines();
-
-        // 2. Safety: reset time scale in case death happened during hitstop
         Time.timeScale = 1f;
-
-        // 3. Restore position
         _transform.position = position;
-
-        // 4. Restore health & charge
         health = savedHealth;
         lightCharge = savedCharge;
         UpdateLightMeter();
-
-        // 5. Reset physics
         _rigidbody.linearVelocity = Vector2.zero;
         _rigidbody.gravityScale = 1;
-
-        // 6. Reset visuals
         _spriteRenderer.color = Color.white;
-
-        // 7. Reset collision layer
         gameObject.layer = LayerMask.NameToLayer("Player");
-
-        // 8. Reset all gameplay flags
         _isInputEnabled = true;
         _isClimb = false;
         _isSprintable = true;
@@ -480,22 +458,28 @@ public class PlayerController : MonoBehaviour
         isMovementFrozen = false;
         _isLightUsable = true;
         jumpLeft = 1;
-
-        // 9. Deactivate attack VFX (they might still be on)
         attackUpEffect.SetActive(false);
         attackForwardEffect.SetActive(false);
         attackDownEffect.SetActive(false);
-
-        // 10. Reset the physics material the death coroutine modified
         var material = _boxCollider.sharedMaterial;
         material.bounciness = 0;
         material.friction = 0;
         _boxCollider.enabled = false;
-        _boxCollider.enabled = true;          // re-enable to apply material
-
-        // 11. Reset the animator back to its default state
+        _boxCollider.enabled = true;
         _animator.Rebind();
         _animator.Update(0f);
+    }
+
+    /* ############### COLLECTIBLE METHODS ############### */
+
+    public void CollectFood()
+    {
+        foodCount++;
+    }
+
+    public void CollectRedPowder()
+    {
+        redPowderCount++;
     }
 
     /* ############### LIGHT & DIALOGUE METHODS ############### */

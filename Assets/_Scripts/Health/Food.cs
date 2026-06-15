@@ -3,54 +3,66 @@ using UnityEngine;
 
 public class Food : MonoBehaviour
 {
-    [Header("Healing")]
-    public int healAmount = 1;
-
     [Header("Spawn")]
-    public float enableDelay = 0.5f;   // prevents instant self-collect
+    public float enableDelay = 0.5f;
 
-    private Transform _transform;
-    private Vector3 _basePosition;
     private Collider2D _collider;
+    private Rigidbody2D _rigidbody;
     private bool _isCollected;
+    private bool _hasLanded;
+    private bool _canCollect;
 
     void Start()
     {
-        _transform = GetComponent<Transform>();
-        _basePosition = _transform.position;
         _collider = GetComponent<Collider2D>();
+        _rigidbody = GetComponent<Rigidbody2D>();
         _isCollected = false;
+        _hasLanded = false;
+        _canCollect = false;
 
-        // collider starts disabled so it doesn't instantly collect
-        // if the player is standing at the spawn point
-        _collider.enabled = false;
         StartCoroutine(enableCoroutine());
     }
 
-    void Update()
+    private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (_isCollected) return;
+        string layerName = LayerMask.LayerToName(collision.collider.gameObject.layer);
+
+        if (layerName == "Platform")
+        {
+            if (!_hasLanded)
+            {
+                _hasLanded = true;
+                _rigidbody.gravityScale = 0;
+                _rigidbody.linearVelocity = Vector2.zero;
+                _rigidbody.isKinematic = true; // Prevent player from pushing it
+            }
+        }
+        else if (layerName == "Player")
+        {
+            TryCollect(collision.collider.GetComponent<PlayerController>());
+        }
     }
 
-    private void OnTriggerEnter2D(Collider2D other)
+    private void OnCollisionStay2D(Collision2D collision)
     {
-        if (_isCollected) return;
+        // In case it spawns exactly on the player and Enter is missed
+        if (LayerMask.LayerToName(collision.collider.gameObject.layer) == "Player")
+        {
+            TryCollect(collision.collider.GetComponent<PlayerController>());
+        }
+    }
 
-        if (LayerMask.LayerToName(other.gameObject.layer) != "Player") return;
-
-        PlayerController player = other.GetComponent<PlayerController>();
-
-        // don't collect if already at full health
-        if (player.health >= player.maxHealth) return;
-
+    private void TryCollect(PlayerController player)
+    {
+        if (!_canCollect || _isCollected) return;
         _isCollected = true;
-        player.heal(healAmount);
+        player.CollectFood();
         Destroy(gameObject);
     }
 
     private IEnumerator enableCoroutine()
     {
         yield return new WaitForSeconds(enableDelay);
-        _collider.enabled = true;
+        _canCollect = true;
     }
 }

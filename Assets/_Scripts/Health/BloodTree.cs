@@ -1,15 +1,21 @@
 ﻿using System.Collections;
 using UnityEngine;
 
-public class RedTree : MonoBehaviour
+public class BloodTree : MonoBehaviour
 {
     [Header("Harvesting")]
-    public int hitsToHarvest = 3;           // How many hits to destroy the tree
+    public int hitsToHarvest = 3;
     public float hitCooldown = 0.4f;
 
     [Header("Shake Visual")]
     public float shakeDuration = 0.2f;
     public float shakeIntensity = 0.06f;
+
+    [Header("Drops")]
+    public GameObject foodPrefab;
+    public GameObject redPowderPrefab;
+    [Range(0f, 1f)]
+    public float redPowerChance = 0.1f;
 
     private Transform _transform;
     private SpriteRenderer _spriteRenderer;
@@ -29,7 +35,6 @@ public class RedTree : MonoBehaviour
         _isDestroyed = false;
     }
 
-    /// <summary>Called by PlayerController when the nail hits this tree.</summary>
     public void onHit()
     {
         if (_isDestroyed) return;
@@ -41,7 +46,6 @@ public class RedTree : MonoBehaviour
         if (!_isShaking)
             StartCoroutine(shakeCoroutine());
 
-        // Final hit -> destroy
         if (_currentHits >= hitsToHarvest)
         {
             _isDestroyed = true;
@@ -51,10 +55,8 @@ public class RedTree : MonoBehaviour
 
     private IEnumerator destroyCoroutine()
     {
-        // Prevent further hits
         _collider.enabled = false;
 
-        // Intense shake + fade out
         Vector3 originalPos = _transform.position;
         float duration = 0.35f;
         float elapsed = 0f;
@@ -74,11 +76,21 @@ public class RedTree : MonoBehaviour
             yield return null;
         }
 
-        // Trigger the Red Power animation on the HUD
-        HealthDisplay hud = FindAnyObjectByType<HealthDisplay>();
-        if (hud != null)
+        // ── Drop loot based on chance ──
+        Vector3 dropPos = originalPos;
+        if (Random.value <= redPowerChance && redPowderPrefab != null)
         {
-            hud.StartRedPowerAnimation();
+            Instantiate(redPowderPrefab, dropPos, Quaternion.identity);
+        }
+        else if (foodPrefab != null)
+        {
+            // Drop 2 to 3 food items randomly
+            int foodAmount = Random.Range(2, 4);
+            for (int i = 0; i < foodAmount; i++)
+            {
+                Vector3 offset = new Vector3(Random.Range(-1f, 1f), Random.Range(0f, 0.5f), 0f);
+                Instantiate(foodPrefab, dropPos + offset, Quaternion.identity);
+            }
         }
 
         Destroy(gameObject);
