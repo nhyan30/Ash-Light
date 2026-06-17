@@ -373,7 +373,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 3.51, y: 6.76}
+  m_Size: {x: 0.9285714, y: 1.5809524}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -440,7 +440,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 0.9285714, y: 1.5809524}
-    newSize: {x: 3.51, y: 6.76}
+    newSize: {x: 0.9285714, y: 1.5809524}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
     adaptiveTiling: 0
@@ -517,6 +517,8 @@ MonoBehaviour:
   chargePerEnemy: 0.5
   lightCooldown: 1
   nearbyLamp: {fileID: 0}
+  foodCount: 0
+  redPowderCount: 0
   hitStopDuration: 0.06
   shakeDuration: 0.1
   shakeMagnitude: 0.15

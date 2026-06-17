@@ -11,6 +11,9 @@ public class BossController : EnemyController
     public float attackCooldown = 2f;
     public float attackDuration = 1.2f; // How long the attack animation lasts before boss can move again
 
+    [Header("VFX")]
+    public GameObject fireVFX; // Assign your Particle System child object here
+
     private bool _isActivated = false;
     private bool _isAttacking = false;
     private float _lastAttackTime;
@@ -20,7 +23,6 @@ public class BossController : EnemyController
     private Rigidbody2D _rigidbody;
     private Collider2D _collider;
     private Animator _animator;
-    private SpriteRenderer _spriteRenderer;
 
     void Start()
     {
@@ -29,13 +31,16 @@ public class BossController : EnemyController
         _rigidbody = GetComponent<Rigidbody2D>();
         _collider = GetComponent<Collider2D>();
         _animator = GetComponent<Animator>();
-        _spriteRenderer = GetComponent<SpriteRenderer>();
 
         // Allow attacking immediately if the player is already in range upon activation
         _lastAttackTime = -attackCooldown;
 
         // Start in the inactive state
         _animator.SetBool("isInactive", true);
+
+        // Ensure VFX is off at start
+        if (fireVFX != null)
+            fireVFX.SetActive(false);
     }
 
     void Update()
@@ -93,6 +98,10 @@ public class BossController : EnemyController
         _isActivated = true;
         _animator.SetBool("isInactive", false);
         _animator.SetTrigger("Activate");
+
+        // Turn on the fire VFX
+        if (fireVFX != null)
+            fireVFX.SetActive(true);
     }
 
     private IEnumerator AttackRoutine()
@@ -136,34 +145,18 @@ public class BossController : EnemyController
     {
         _animator.SetTrigger("Dead");
         _rigidbody.linearVelocity = Vector2.zero;
-        _collider.offset = Vector2.zero;
 
         // Change layer so the player can walk through the corpse without taking damage
         gameObject.layer = LayerMask.NameToLayer("Decoration");
 
-        StartCoroutine(DeathCoroutine());
-    }
+        // Turn off the fire VFX
+        if (fireVFX != null)
+            fireVFX.SetActive(false);
 
-    private IEnumerator DeathCoroutine()
-    {
-        // Wait for the death animation to play out
-        // destroyDelay is inherited from EnemyController
-        yield return new WaitForSeconds(destroyDelay);
-
-        // Fade out the sprite before destroying
-        float fadeTime = 1f;
-        float elapsed = 0f;
-        while (elapsed < fadeTime)
+        // Zero out the collider offset and size so the boss lands properly
+        if (_collider is BoxCollider2D box)
         {
-            if (_spriteRenderer != null)
-            {
-                Color c = _spriteRenderer.color;
-                c.a = 1f - (elapsed / fadeTime);
-                _spriteRenderer.color = c;
-            }
-            elapsed += Time.deltaTime;
-            yield return null;
+            box.offset = Vector2.zero;
         }
-        //Destroy(gameObject);
     }
 }
