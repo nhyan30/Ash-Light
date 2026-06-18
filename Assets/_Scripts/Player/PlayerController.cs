@@ -49,7 +49,7 @@ public class PlayerController : MonoBehaviour
     private bool _isLightUsable = true;
 
     [Header("Interaction")]
-    public Lamp nearbyLamp = null;
+    public Shrine nearbyShrine = null;
 
     [Header("Collectibles")]
     public int foodCount = 0;
@@ -266,10 +266,17 @@ public class PlayerController : MonoBehaviour
 
         if (interactAction.WasPressedThisFrame())
         {
+            // End Shrine takes priority — no light charge required
+            if (nearbyShrine != null && nearbyShrine.CanInteract())
+            {
+                nearbyShrine.Interact();
+                return;
+            }
+
             if (_isLightUsable && lightCharge >= lightCost)
             {
-                if (nearbyLamp != null)
-                    StartLampDialogue();
+                if (nearbyShrine != null)
+                    StartShrineDialogue();
                 else
                     UseLightPower();
             }
@@ -522,7 +529,7 @@ public class PlayerController : MonoBehaviour
         StartCoroutine(LightCooldownCoroutine());
     }
 
-    private void StartLampDialogue()
+    private void StartShrineDialogue()
     {
         lightCharge -= lightCost;
         if (lightCharge < 0) lightCharge = 0;
@@ -533,10 +540,10 @@ public class PlayerController : MonoBehaviour
 
         UpdateLightBar();
 
-        if (nearbyLamp != null)
+        if (nearbyShrine != null)
         {
-            if (DialogueManager.Instance != null) DialogueManager.Instance.StartDialogue(nearbyLamp.dialogueLines);
-            nearbyLamp.HideInteractText();
+            if (DialogueManager.Instance != null) DialogueManager.Instance.StartDialogue(nearbyShrine.dialogueLines);
+            //nearbyShrine.HideInteractText();
         }
         StartCoroutine(LightCooldownCoroutine());
     }

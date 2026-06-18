@@ -2097,7 +2097,7 @@ AnimatorState:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: attack
-  m_Speed: 1
+  m_Speed: 0.9
   m_CycleOffset: 0
   m_Transitions:
   - {fileID: 1101040053249573720}
@@ -2353,7 +2353,7 @@ AnimatorStateMachine:
     m_Position: {x: 228, y: -24, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 1102918947913079404}
-    m_Position: {x: 210, y: 90, z: 0}
+    m_Position: {x: 270, y: 90, z: 0}
   - serializedVersion: 1
     m_State: {fileID: 1102337630154157986}
     m_Position: {x: 228, y: -132, z: 0}

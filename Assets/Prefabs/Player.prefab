@@ -144,7 +144,7 @@ SpriteRenderer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1410729049005502}
-  m_Enabled: 0
+  m_Enabled: 1
   m_CastShadows: 0
   m_ReceiveShadows: 0
   m_DynamicOccludee: 1
@@ -497,7 +497,8 @@ MonoBehaviour:
   sprintTime: 0.15
   sprintInterval: 0.4
   attackInterval: 0.3
-  invulnerableColor: {r: 1, g: 1, b: 1, a: 0.69803923}
+  hurtColor: {r: 1, g: 0.740566, b: 0.740566, a: 0.69803923}
+  deathColor: {r: 1, g: 1, b: 1, a: 0.78}
   hurtRecoil: {x: -2, y: 2}
   hurtTime: 0.5
   hurtRecoverTime: 1
@@ -516,7 +517,7 @@ MonoBehaviour:
   lightCost: 0.3
   chargePerEnemy: 0.5
   lightCooldown: 1
-  nearbyLamp: {fileID: 0}
+  nearbyShrine: {fileID: 0}
   foodCount: 0
   redPowderCount: 0
   hitStopDuration: 0.06

@@ -5,6 +5,8 @@ using UnityEngine;
 public class BossController : EnemyController
 {
     [Header("Boss Settings")]
+    public BossWall arenaWall;          // The wall blocking the exit
+    public Shrine shrine;         // Changed from Shrine to EndShrine
     public float activationDistance = 10f;
     public float attackDistance = 2.5f;
     public float moveSpeed = 2f;
@@ -158,5 +160,13 @@ public class BossController : EnemyController
         {
             box.offset = Vector2.zero;
         }
+
+        // --- NEW: Destroy the wall blocking the exit ---
+        if (arenaWall != null)
+            arenaWall.DestroyWall();
+
+        // --- NEW: Activate the End Shrine so the player can interact with it ---
+        if (shrine != null)
+            shrine.ActivateShrine();
     }
 }

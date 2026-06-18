@@ -29514,7 +29514,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4195380477820900, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 37.4
+      value: -6.34
       objectReference: {fileID: 0}
     - target: {fileID: 4195380477820900, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
       propertyPath: m_LocalPosition.y
@@ -29551,56 +29551,6 @@ PrefabInstance:
     - target: {fileID: 4195380477820900, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 61660093914365184, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: m_Material
-      value: 
-      objectReference: {fileID: 0}
-    - target: {fileID: 212885630110143478, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: m_Enabled
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: dieColor.a
-      value: 0.69803923
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: dieColor.b
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: dieColor.g
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: dieColor.r
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: hurtColor.a
-      value: 0.69803923
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: hurtColor.b
-      value: 0.740566
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: hurtColor.g
-      value: 0.740566
-      objectReference: {fileID: 0}
-    - target: {fileID: 1701969898617409398, guid: 3f189b4e844dd4c15bacde99d721494d,
-        type: 3}
-      propertyPath: hurtColor.r
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
