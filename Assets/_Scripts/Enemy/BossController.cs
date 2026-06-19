@@ -145,6 +145,7 @@ public class BossController : EnemyController
 
     protected override void die()
     {
+        SpawnSoulParticles();
         _animator.SetTrigger("Dead");
         _rigidbody.linearVelocity = Vector2.zero;
 

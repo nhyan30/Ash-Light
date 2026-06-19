@@ -3,6 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using Unity.UI.Shaders.Sample;
 
 public class PlayerController : MonoBehaviour
 {
@@ -31,6 +32,9 @@ public class PlayerController : MonoBehaviour
     public Vector2 attackUpRecoil;
     public Vector2 attackForwardRecoil;
     public Vector2 attackDownRecoil;
+
+    [Header("Combat VFX")]
+    public Transform axeTransform; // Drag the tip of your player's axe here in the inspector
 
     public GameObject attackUpEffect;
     public GameObject attackForwardEffect;
@@ -220,7 +224,7 @@ public class PlayerController : MonoBehaviour
         float verticalVelocity = _rigidbody.linearVelocity.y;
         _animator.SetBool("IsDown", verticalVelocity < 0);
 
-        if (_isGrounded && verticalVelocity == 0)
+        if (_isGrounded && Mathf.Abs(verticalVelocity) < 0.1f)
         {
             _animator.SetBool("IsJump", false); _animator.ResetTrigger("IsJumpFirst");
             _animator.ResetTrigger("IsJumpSecond"); _animator.SetBool("IsDown", false);
@@ -282,8 +286,11 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                ProgressBar bar = FindObjectOfType<ProgressBar>();
-                if (bar != null) bar.TriggerShake();
+                //ProgressBar bar = FindObjectOfType<ProgressBar>();
+                //if (bar != null) bar.TriggerShake();
+
+                Meter meter = FindObjectOfType<Meter>();
+                if (meter != null) meter.TriggerShake();
             }
         }
     }
@@ -292,19 +299,39 @@ public class PlayerController : MonoBehaviour
     {
         if (useFoodAction.WasPressedThisFrame())
         {
+            bool usedSuccessfully = false;
+
             if (foodCount > 0 && health < maxHealth)
             {
                 foodCount--;
                 heal(1);
+                usedSuccessfully = true;
+            }
+
+            // If it failed (0 food OR full health), shake the UI
+            if (!usedSuccessfully)
+            {
+                HealthDisplay hd = FindObjectOfType<HealthDisplay>();
+                if (hd != null) hd.TriggerFoodShake();
             }
         }
 
         if (useRedPowderAction.WasPressedThisFrame())
         {
+            bool usedSuccessfully = false;
+
             if (redPowderCount > 0 && health < maxHealth)
             {
                 redPowderCount--;
                 healFullAnimated();
+                usedSuccessfully = true;
+            }
+
+            // If it failed (0 powder OR full health), shake the UI
+            if (!usedSuccessfully)
+            {
+                HealthDisplay hd = FindObjectOfType<HealthDisplay>();
+                if (hd != null) hd.TriggerRedPowderShake();
             }
         }
     }
@@ -342,7 +369,7 @@ public class PlayerController : MonoBehaviour
     private bool checkGrounded()
     {
         Bounds bounds = _boxCollider.bounds;
-        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y + 0.05f);
+        Vector2 origin = new Vector2(bounds.center.x, bounds.min.y - 0.02f);
         float radius = bounds.extents.x * 0.8f;
         LayerMask layerMask = LayerMask.GetMask("Platform");
         return Physics2D.OverlapCircle(origin, radius, layerMask);
@@ -550,10 +577,16 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateLightBar()
     {
-        ProgressBar bar = FindObjectOfType<ProgressBar>();
-        if (bar != null)
+        //ProgressBar bar = FindObjectOfType<ProgressBar>();
+        //if (bar != null)
+        //{
+        //    bar.SetValue(lightCharge);
+        //}
+
+        Meter meter = FindObjectOfType<Meter>();
+        if (meter != null)
         {
-            bar.SetValue(lightCharge);
+            meter.Value = lightCharge;
         }
     }
 

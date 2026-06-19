@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening; // <--- ADD THIS
 
 public class HealthDisplay : MonoBehaviour
 {
@@ -61,5 +62,26 @@ public class HealthDisplay : MonoBehaviour
     {
         playerController.healFullAnimated();
         yield break;
+    }
+
+    // ── NEW: Shake Methods ──
+    public void TriggerFoodShake()
+    {
+        if (foodCountText != null)
+        {
+            RectTransform rt = foodCountText.transform.parent.GetComponent<RectTransform>();
+            rt.DOKill(); // Stop any existing shake
+            rt.DOShakePosition(0.4f, 15f, 20, 90, false, true, ShakeRandomnessMode.Harmonic);
+        }
+    }
+
+    public void TriggerRedPowderShake()
+    {
+        if (redPowderCountText != null)
+        {
+            RectTransform rt = redPowderCountText.transform.parent.GetComponent<RectTransform>();
+            rt.DOKill(); // Stop any existing shake
+            rt.DOShakePosition(0.4f, 15f, 20, 90, false, true, ShakeRandomnessMode.Harmonic);
+        }
     }
 }

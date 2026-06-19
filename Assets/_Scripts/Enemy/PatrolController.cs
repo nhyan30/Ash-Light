@@ -154,6 +154,7 @@ public class PatrolController : EnemyController
 
     protected override void die()
     {
+        SpawnSoulParticles();
         _animator.SetTrigger("isDead");
 
         Vector2 newVelocity;

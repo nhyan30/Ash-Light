@@ -11,6 +11,9 @@ public abstract class EnemyController : MonoBehaviour
     public Vector2 deathForce;
     public float destroyDelay;
 
+    [Header("XP/Soul Particles")]
+    public GameObject soulParticlePrefab;
+
     protected State _currentState;
     protected float _playerEnemyDistance;
 
@@ -25,7 +28,6 @@ public abstract class EnemyController : MonoBehaviour
         }
     }
 
-
     public float playerEnemyDistance()
     {
         return _playerEnemyDistance;
@@ -36,6 +38,22 @@ public abstract class EnemyController : MonoBehaviour
     public abstract void hurt(int damage);
 
     protected abstract void die();
+
+    protected void SpawnSoulParticles()
+    {
+        if (soulParticlePrefab != null && GlobalController.Instance != null)
+        {
+            PlayerController player = GlobalController.Instance.player.GetComponent<PlayerController>();
+            if (player == null) return;
+
+            // Target the axe if assigned, otherwise target the player's center
+            Transform target = player.axeTransform != null ? player.axeTransform : player.transform;
+
+            GameObject soulObj = Instantiate(soulParticlePrefab, transform.position, Quaternion.identity);
+            HomingParticles homing = soulObj.GetComponent<HomingParticles>();
+            if (homing != null) homing.target = target;
+        }
+    }
 
     public abstract class State
     {

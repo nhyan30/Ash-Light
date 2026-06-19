@@ -321,6 +321,7 @@ Transform:
   - {fileID: 5137235074185728620}
   - {fileID: 5365791916203222366}
   - {fileID: 4728745597015944684}
+  - {fileID: 8767290855661122097}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &212068002784202998
@@ -507,6 +508,7 @@ MonoBehaviour:
   attackUpRecoil: {x: 0, y: -2}
   attackForwardRecoil: {x: -2, y: 0}
   attackDownRecoil: {x: 0, y: 4}
+  axeTransform: {fileID: 8767290855661122097}
   attackUpEffect: {fileID: 1646975930611572}
   attackForwardEffect: {fileID: 1410729049005502}
   attackDownEffect: {fileID: 1941861638662376}
@@ -984,3 +986,34 @@ Light:
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!1 &7282315425380098354
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8767290855661122097}
+  m_Layer: 8
+  m_Name: Axe Pos
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8767290855661122097
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7282315425380098354}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.301, y: -0.341, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4195380477820900}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}

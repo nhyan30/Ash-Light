@@ -206,6 +206,8 @@ MonoBehaviour:
   hurtRecoilTime: 0.2
   deathForce: {x: -3, y: 4}
   destroyDelay: 3
+  soulParticlePrefab: {fileID: 1546139075550801490, guid: 1a456202125c49449b51ee9bfe1d953b,
+    type: 3}
   walkSpeed: 2
   edgeSafeDistance: 0.5
   behaveIntervalLeast: 1

@@ -1,11 +1,13 @@
 ﻿using System.Collections;
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
 public class ElevatorPlatform : MonoBehaviour
 {
     [Header("Elevator Settings")]
     [Tooltip("How far the elevator moves. Positive = Up, Negative = Down.")]
     public float travelDistance = 5f;
+
     public float moveSpeed = 2f;
     public float returnSpeed = 1.5f;
 
@@ -14,96 +16,129 @@ public class ElevatorPlatform : MonoBehaviour
 
     private Vector3 _startPosition;
     private Vector3 _targetPosition;
-    private bool _isPlayerOn = false;
-    private bool _isReturning = false;
-    private bool _isAtTarget = false;
+
+    private bool _isPlayerOn;
+    private bool _isReturning;
+    private bool _isAtTarget;
 
     private Rigidbody2D _rigidbody;
     private Coroutine _returnCoroutine;
 
-    void Start()
+    private Transform _currentPlayer;
+
+    private void Start()
     {
         _rigidbody = GetComponent<Rigidbody2D>();
+
         _startPosition = transform.position;
-        _targetPosition = _startPosition + new Vector3(0, travelDistance, 0);
+        _targetPosition = _startPosition + new Vector3(0f, travelDistance, 0f);
+
+        // Recommended settings
+        _rigidbody.bodyType = RigidbodyType2D.Kinematic;
+        _rigidbody.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
-        // Move towards target if player is on and not currently returning
         if (_isPlayerOn && !_isReturning)
         {
-            if (Vector2.Distance(transform.position, _targetPosition) > 0.05f)
-            {
-                Vector2 newPos = Vector2.MoveTowards(transform.position, _targetPosition, moveSpeed * Time.deltaTime);
-                _rigidbody.MovePosition(newPos);
-                _isAtTarget = false;
-            }
-            else if (!_isAtTarget)
-            {
-                // Snap exactly to target to prevent micro-drift
-                _rigidbody.MovePosition(_targetPosition);
-                _isAtTarget = true;
-            }
+            MoveTowardsTarget();
         }
         else if (_isReturning)
         {
-            // Return to start
-            if (Vector2.Distance(transform.position, _startPosition) > 0.05f)
-            {
-                Vector2 newPos = Vector2.MoveTowards(transform.position, _startPosition, returnSpeed * Time.deltaTime);
-                _rigidbody.MovePosition(newPos);
-            }
-            else
-            {
-                // Reached start, stop returning
-                _rigidbody.MovePosition(_startPosition);
-                _isReturning = false;
-            }
+            ReturnToStart();
+        }
+    }
+
+    private void MoveTowardsTarget()
+    {
+        if (Vector2.Distance(transform.position, _targetPosition) > 0.01f)
+        {
+            Vector2 newPos = Vector2.MoveTowards(
+                _rigidbody.position,
+                _targetPosition,
+                moveSpeed * Time.fixedDeltaTime);
+
+            _rigidbody.MovePosition(newPos);
+
+            _isAtTarget = false;
+        }
+        else if (!_isAtTarget)
+        {
+            _rigidbody.MovePosition(_targetPosition);
+            _isAtTarget = true;
+        }
+    }
+
+    private void ReturnToStart()
+    {
+        if (Vector2.Distance(transform.position, _startPosition) > 0.01f)
+        {
+            Vector2 newPos = Vector2.MoveTowards(
+                _rigidbody.position,
+                _startPosition,
+                returnSpeed * Time.fixedDeltaTime);
+
+            _rigidbody.MovePosition(newPos);
+        }
+        else
+        {
+            _rigidbody.MovePosition(_startPosition);
+            _isReturning = false;
         }
     }
 
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        if (collision.collider.gameObject == GlobalController.Instance.player)
-        {
-            // Only trigger if the player is landing on top of the platform
-            if (collision.transform.position.y > transform.position.y)
-            {
-                _isPlayerOn = true;
-                _isReturning = false; // Cancel any return trip
+        if (collision.collider.gameObject != GlobalController.Instance.player)
+            return;
 
-                // Stop the delayed return if the player lands back on it
-                if (_returnCoroutine != null)
-                {
-                    StopCoroutine(_returnCoroutine);
-                    _returnCoroutine = null;
-                }
+        ContactPoint2D contact = collision.GetContact(0);
+
+        // Ensure player landed on top
+        if (contact.normal.y < 0.1f)
+        {
+            _isPlayerOn = true;
+            _isReturning = false;
+
+            _currentPlayer = collision.transform;
+
+            // Make player move with elevator
+            _currentPlayer.SetParent(transform);
+
+            if (_returnCoroutine != null)
+            {
+                StopCoroutine(_returnCoroutine);
+                _returnCoroutine = null;
             }
         }
     }
 
     private void OnCollisionExit2D(Collision2D collision)
     {
-        if (collision.collider.gameObject == GlobalController.Instance.player)
-        {
-            _isPlayerOn = false;
+        if (collision.collider.gameObject != GlobalController.Instance.player)
+            return;
 
-            // Start the delayed return trip instead of instantly returning
-            if (_returnCoroutine != null)
-            {
-                StopCoroutine(_returnCoroutine);
-            }
-            _returnCoroutine = StartCoroutine(ReturnAfterDelay());
+        if (_currentPlayer != null)
+        {
+            _currentPlayer.SetParent(null);
+            _currentPlayer = null;
         }
+
+        _isPlayerOn = false;
+
+        if (_returnCoroutine != null)
+        {
+            StopCoroutine(_returnCoroutine);
+        }
+
+        _returnCoroutine = StartCoroutine(ReturnAfterDelay());
     }
 
     private IEnumerator ReturnAfterDelay()
     {
-        // Wait briefly to see if the player is just walking around and triggering micro-exits
         yield return new WaitForSeconds(returnDelay);
 
-        // If the player hasn't landed back on the platform, start returning
         if (!_isPlayerOn)
         {
             _isReturning = true;

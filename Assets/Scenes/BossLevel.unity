@@ -1684,6 +1684,12 @@ PrefabInstance:
       propertyPath: arenaWall
       value: 
       objectReference: {fileID: 964397258}
+    - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: soulParticlePrefab
+      value: 
+      objectReference: {fileID: 1546139075550801490, guid: 1a456202125c49449b51ee9bfe1d953b,
+        type: 3}
     - target: {fileID: 5689793755275089945, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
       propertyPath: m_Name
