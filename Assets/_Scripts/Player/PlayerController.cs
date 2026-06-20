@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using Unity.UI.Shaders.Sample;
+//using Unity.UI.Shaders.Sample;
 
 public class PlayerController : MonoBehaviour
 {
@@ -159,9 +159,9 @@ public class PlayerController : MonoBehaviour
         }
     }
 
+    /* ── COMMENTED OUT: Climb Logic ──
     private void OnCollisionEnter2D(Collision2D collision)
     {
-        /* ── COMMENTED OUT: Climb Logic ──
         if (collision.collider.tag == "Wall" && !_isGrounded)
         {
             _rigidbody.gravityScale = 0;
@@ -169,15 +169,15 @@ public class PlayerController : MonoBehaviour
             _rigidbody.linearVelocity = newVelocity;
             _isClimb = true; _animator.SetBool("IsClimb", true); _isSprintable = true;
         }
-        */
     }
+    */
 
+    /* ── COMMENTED OUT: Climb Logic ──
     private void OnCollisionStay2D(Collision2D collision)
     {
-        /* ── COMMENTED OUT: Climb Logic ──
         if (collision.collider.tag == "Wall" && _isFalling && !_isClimb) OnCollisionEnter2D(collision);
-        */
     }
+    */
 
     public void hurt(int damage)
     {
@@ -210,12 +210,12 @@ public class PlayerController : MonoBehaviour
         _spriteRenderer.color = Color.white; gameObject.layer = LayerMask.NameToLayer("Player");
     }
 
+    /* ── COMMENTED OUT: Climb Logic ──
     private void OnCollisionExit2D(Collision2D collision)
     {
-        /* ── COMMENTED OUT: Climb Logic ──
         if (collision.collider.tag == "Wall") { _isClimb = false; _animator.SetBool("IsClimb", false); _rigidbody.gravityScale = 1; }
-        */
     }
+    */
 
     private void updatePlayerState()
     {
@@ -286,11 +286,11 @@ public class PlayerController : MonoBehaviour
             }
             else
             {
-                //ProgressBar bar = FindObjectOfType<ProgressBar>();
-                //if (bar != null) bar.TriggerShake();
+                ProgressBar bar = FindObjectOfType<ProgressBar>();
+                if (bar != null) bar.TriggerShake();
 
-                Meter meter = FindObjectOfType<Meter>();
-                if (meter != null) meter.TriggerShake();
+                //Meter meter = FindObjectOfType<Meter>();
+                //if (meter != null) meter.TriggerShake();
             }
         }
     }
@@ -577,17 +577,17 @@ public class PlayerController : MonoBehaviour
 
     private void UpdateLightBar()
     {
-        //ProgressBar bar = FindObjectOfType<ProgressBar>();
-        //if (bar != null)
-        //{
-        //    bar.SetValue(lightCharge);
-        //}
-
-        Meter meter = FindObjectOfType<Meter>();
-        if (meter != null)
+        ProgressBar bar = FindObjectOfType<ProgressBar>();
+        if (bar != null)
         {
-            meter.Value = lightCharge;
+            bar.SetValue(lightCharge);
         }
+
+        //Meter meter = FindObjectOfType<Meter>();
+        //if (meter != null)
+        //{
+        //    meter.Value = lightCharge;
+        //}
     }
 
     private IEnumerator LightCooldownCoroutine() { yield return new WaitForSeconds(lightCooldown); _isLightUsable = true; }

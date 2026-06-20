@@ -9944,6 +9944,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform (9)
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -17068,6 +17078,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -20350,6 +20370,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: unstablePlatform (2)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
       objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
@@ -26526,6 +26556,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform (11)
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -29344,6 +29384,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform (6)
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -29659,6 +29709,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: unstablePlatform (10)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
       objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
@@ -31685,6 +31745,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -32572,6 +32642,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform (8)
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -33389,6 +33469,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: unstablePlatform (7)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
       objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
@@ -37974,6 +38064,16 @@ PrefabInstance:
       propertyPath: m_Name
       value: unstablePlatform (5)
       objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
+      objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
       propertyPath: m_SortingLayer
@@ -38748,6 +38848,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: unstablePlatform (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
       objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
@@ -40196,6 +40306,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 1410729049005502, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1914131801400352, guid: 3f189b4e844dd4c15bacde99d721494d, type: 3}
       propertyPath: m_Name
       value: Player
@@ -40753,6 +40867,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: unstablePlatform (4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
       objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}
@@ -45134,6 +45258,16 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: unstablePlatform (12)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 0.7064123
+      objectReference: {fileID: 0}
+    - target: {fileID: 1515901025518233837, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: 0.29614323
       objectReference: {fileID: 0}
     - target: {fileID: 5370777326771797414, guid: 5b6e7f3c830d1924e99e9fb991c8b2d2,
         type: 3}

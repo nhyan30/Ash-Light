@@ -4905,5 +4905,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   target: {fileID: 0}
-  speed: 4
-  steerStrength: 3.5
+  speed: 5
+  steerStrength: 3

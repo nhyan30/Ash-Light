@@ -47,6 +47,12 @@ public class HUD : MonoBehaviour
         }
     }
 
+    public void resumeGame()
+    {
+        pauseMenu.SetActive(!pauseMenu.activeSelf);
+        Time.timeScale = pauseMenu.activeSelf ? 0 : 1;
+    }
+
     public void loadMenu()
     {
         Time.timeScale = 1;
