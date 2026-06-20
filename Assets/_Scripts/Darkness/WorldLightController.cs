@@ -4,38 +4,31 @@ using UnityEngine;
 public class WorldLightController : MonoBehaviour
 {
     [Header("Light References")]
-    [Tooltip("The main Directional Light of the scene.")]
     public Light directionalLight;
-    [Tooltip("The Spot Light attached to the Player.")]
     public Light spotLight;
 
     [Header("Light Intensities")]
-    [Tooltip("The normal, calm light intensity at the start of the level.")]
     public float baseIntensity = 0.5f;
-    [Tooltip("The intensity when the shadow hits.")]
     public float darkIntensity = 0.2f;
-    [Tooltip("The intensity when the player uses their light power to push back the shadow.")]
     public float restoreIntensity = 1.0f;
 
     [Header("Spot Light Ranges")]
-    [Tooltip("Spot light range at the start (0 = off).")]
     public float baseSpotRange = 0f;
-    [Tooltip("Spot light range when darkness hits (15).")]
     public float darkSpotRange = 15f;
 
     [Header("Timing")]
-    [Tooltip("Minimum seconds before the shadow hits.")]
     public float minTimeBetweenDarkness = 15f;
-    [Tooltip("Maximum seconds before the shadow hits.")]
     public float maxTimeBetweenDarkness = 40f;
 
-    [Header("Warning Effect (Lightning Flicker)")]
-    public float warningDuration = 0.8f;
-    public float warningFlickerHigh = 2.0f;
-    public float warningFlickerLow = 0.05f;
-    public int warningFlickerCount = 5;
+    [Header("Warning Effect (Wind System)")]
+    [Tooltip("Assign a Particle System with leaves or dust blowing sideways.")]
+    public ParticleSystem windWarningVFX;
+    public float warningDuration = 1.5f;
+    public Color warningColor = new Color(0.3f, 0.2f, 0.2f, 1f); // Subtle dark red/brown
+    public Color darkColor = new Color(0.1f, 0.1f, 0.15f, 1f);   // Cold dark blue
 
     private bool _isDark = false;
+    private Color _baseColor;
 
     void Start()
     {
@@ -45,11 +38,10 @@ public class WorldLightController : MonoBehaviour
             return;
         }
 
-        // Start the level at base settings
+        _baseColor = directionalLight.color;
         directionalLight.intensity = baseIntensity;
         if (spotLight != null) spotLight.range = baseSpotRange;
 
-        // Begin the shadow cycle
         StartCoroutine(DarknessCycleCoroutine());
     }
 
@@ -58,10 +50,11 @@ public class WorldLightController : MonoBehaviour
         float waitTime = Random.Range(minTimeBetweenDarkness, maxTimeBetweenDarkness);
         yield return new WaitForSeconds(waitTime);
 
-        yield return StartCoroutine(WarningFlickerCoroutine());
+        yield return StartCoroutine(WarningWindCoroutine());
 
         // Darkness hits
         directionalLight.intensity = darkIntensity;
+        directionalLight.color = darkColor;
         if (spotLight != null) spotLight.range = darkSpotRange;
 
         _isDark = true;
@@ -72,21 +65,34 @@ public class WorldLightController : MonoBehaviour
         }
     }
 
-    private IEnumerator WarningFlickerCoroutine()
+    private IEnumerator WarningWindCoroutine()
     {
-        float elapsed = 0f;
-        float flickerTime = warningDuration / warningFlickerCount;
+        // Play the wind particles
+        if (windWarningVFX != null)
+        {
+            windWarningVFX.Play();
+        }
 
+        float elapsed = 0f;
+        float halfDur = warningDuration * 0.5f;
+
+        // Fade to warning color
+        while (elapsed < halfDur)
+        {
+            directionalLight.color = Color.Lerp(_baseColor, warningColor, elapsed / halfDur);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        // Fade to dark color
         while (elapsed < warningDuration)
         {
-            directionalLight.intensity = warningFlickerHigh;
-            yield return new WaitForSeconds(flickerTime * 0.3f);
-
-            directionalLight.intensity = warningFlickerLow;
-            yield return new WaitForSeconds(flickerTime * 0.7f);
-
-            elapsed += flickerTime;
+            directionalLight.color = Color.Lerp(warningColor, darkColor, (elapsed - halfDur) / halfDur);
+            elapsed += Time.deltaTime;
+            yield return null;
         }
+
+        directionalLight.color = darkColor;
     }
 
     /// <summary>Called by PlayerController when the Light Power is used.</summary>
@@ -99,9 +105,9 @@ public class WorldLightController : MonoBehaviour
 
     private IEnumerator RestoreLightCoroutine()
     {
-        // Instantly shut off the spotlight and flash the directional light
         if (spotLight != null) spotLight.range = baseSpotRange;
         directionalLight.intensity = restoreIntensity;
+        directionalLight.color = _baseColor; // Restore the original light color
 
         yield return new WaitForSeconds(1f);
 
@@ -116,7 +122,6 @@ public class WorldLightController : MonoBehaviour
         StartCoroutine(DarknessCycleCoroutine());
     }
 
-    /// <summary>Allows other scripts (like UI) to check if the shadow has hit.</summary>
     public bool IsDark()
     {
         return _isDark;
