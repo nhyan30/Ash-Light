@@ -47,8 +47,8 @@ public class PlayerController : MonoBehaviour
     [Range(0f, 1f)]
     public float lightCharge = 0f;
     public float maxLightCharge = 1f;
-    public float lightCost = 0.3f;
-    public float chargePerEnemy = 0.5f;
+    public float lightCost = 0.25f;
+    public float chargePerEnemy = 0.25f;
     public float lightCooldown = 1.0f;
     private bool _isLightUsable = true;
 

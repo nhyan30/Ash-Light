@@ -24,8 +24,8 @@ public class WorldLightController : MonoBehaviour
     [Tooltip("Assign a Particle System with leaves or dust blowing sideways.")]
     public ParticleSystem windWarningVFX;
     public float warningDuration = 1.5f;
-    public Color warningColor = new Color(0.3f, 0.2f, 0.2f, 1f); // Subtle dark red/brown
-    public Color darkColor = new Color(0.1f, 0.1f, 0.15f, 1f);   // Cold dark blue
+    //public Color warningColor = new Color(0.3f, 0.2f, 0.2f, 1f); // Subtle dark red/brown
+    //public Color darkColor = new Color(0.1f, 0.1f, 0.15f, 1f);   // Cold dark blue
 
     private bool _isDark = false;
     private Color _baseColor;
@@ -54,7 +54,7 @@ public class WorldLightController : MonoBehaviour
 
         // Darkness hits
         directionalLight.intensity = darkIntensity;
-        directionalLight.color = darkColor;
+        //directionalLight.color = darkColor;
         if (spotLight != null) spotLight.range = darkSpotRange;
 
         _isDark = true;
@@ -79,7 +79,7 @@ public class WorldLightController : MonoBehaviour
         // Fade to warning color
         while (elapsed < halfDur)
         {
-            directionalLight.color = Color.Lerp(_baseColor, warningColor, elapsed / halfDur);
+            //directionalLight.color = Color.Lerp(_baseColor, warningColor, elapsed / halfDur);
             elapsed += Time.deltaTime;
             yield return null;
         }
@@ -87,12 +87,12 @@ public class WorldLightController : MonoBehaviour
         // Fade to dark color
         while (elapsed < warningDuration)
         {
-            directionalLight.color = Color.Lerp(warningColor, darkColor, (elapsed - halfDur) / halfDur);
+            //directionalLight.color = Color.Lerp(warningColor, darkColor, (elapsed - halfDur) / halfDur);
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        directionalLight.color = darkColor;
+        //directionalLight.color = darkColor;
     }
 
     /// <summary>Called by PlayerController when the Light Power is used.</summary>
