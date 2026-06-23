@@ -21,14 +21,17 @@ public class WorldLightController : MonoBehaviour
     public float maxTimeBetweenDarkness = 40f;
 
     [Header("Warning Effect (Wind System)")]
-    [Tooltip("Assign a Particle System with leaves or dust blowing sideways.")]
     public ParticleSystem windWarningVFX;
     public float warningDuration = 1.5f;
-    //public Color warningColor = new Color(0.3f, 0.2f, 0.2f, 1f); // Subtle dark red/brown
-    //public Color darkColor = new Color(0.1f, 0.1f, 0.15f, 1f);   // Cold dark blue
+
+    [Header("Darkness Damage")]
+    [Tooltip("How many seconds between each damage tick while in darkness.")]
+    public float darknessDamageInterval = 10f;
+    public int darknessDamageAmount = 1;
 
     private bool _isDark = false;
     private Color _baseColor;
+    private Coroutine _damageCoroutine;
 
     void Start()
     {
@@ -54,10 +57,13 @@ public class WorldLightController : MonoBehaviour
 
         // Darkness hits
         directionalLight.intensity = darkIntensity;
-        //directionalLight.color = darkColor;
         if (spotLight != null) spotLight.range = darkSpotRange;
 
         _isDark = true;
+
+        // Start damaging the player
+        if (_damageCoroutine == null)
+            _damageCoroutine = StartCoroutine(DarknessDamageCoroutine());
 
         while (_isDark)
         {
@@ -67,39 +73,32 @@ public class WorldLightController : MonoBehaviour
 
     private IEnumerator WarningWindCoroutine()
     {
-        // Play the wind particles
-        if (windWarningVFX != null)
-        {
-            windWarningVFX.Play();
-        }
+        if (windWarningVFX != null) windWarningVFX.Play();
 
         float elapsed = 0f;
         float halfDur = warningDuration * 0.5f;
 
-        // Fade to warning color
         while (elapsed < halfDur)
         {
-            //directionalLight.color = Color.Lerp(_baseColor, warningColor, elapsed / halfDur);
+            // Add color lerping back here if you still use it
             elapsed += Time.deltaTime;
             yield return null;
         }
 
-        // Fade to dark color
         while (elapsed < warningDuration)
         {
-            //directionalLight.color = Color.Lerp(warningColor, darkColor, (elapsed - halfDur) / halfDur);
             elapsed += Time.deltaTime;
             yield return null;
         }
-
-        //directionalLight.color = darkColor;
     }
 
-    /// <summary>Called by PlayerController when the Light Power is used.</summary>
     public void ResetLight()
     {
         _isDark = false;
         StopAllCoroutines();
+
+        if (_damageCoroutine != null) _damageCoroutine = null;
+
         StartCoroutine(RestoreLightCoroutine());
     }
 
@@ -107,11 +106,10 @@ public class WorldLightController : MonoBehaviour
     {
         if (spotLight != null) spotLight.range = baseSpotRange;
         directionalLight.intensity = restoreIntensity;
-        directionalLight.color = _baseColor; // Restore the original light color
+        directionalLight.color = _baseColor;
 
         yield return new WaitForSeconds(1f);
 
-        // Gracefully fade directional light back down to the calm base intensity
         while (directionalLight.intensity > baseIntensity)
         {
             directionalLight.intensity -= Time.deltaTime * 0.2f;
@@ -120,6 +118,25 @@ public class WorldLightController : MonoBehaviour
         }
 
         StartCoroutine(DarknessCycleCoroutine());
+    }
+
+    private IEnumerator DarknessDamageCoroutine()
+    {
+        // Wait a moment before the first damage tick so it's not instant
+        yield return new WaitForSeconds(darknessDamageInterval);
+
+        while (_isDark)
+        {
+            if (GlobalController.Instance != null && GlobalController.Instance.player != null)
+            {
+                PlayerController player = GlobalController.Instance.player.GetComponent<PlayerController>();
+                if (player != null)
+                {
+                    player.hurt(darknessDamageAmount);
+                }
+            }
+            yield return new WaitForSeconds(darknessDamageInterval);
+        }
     }
 
     public bool IsDark()

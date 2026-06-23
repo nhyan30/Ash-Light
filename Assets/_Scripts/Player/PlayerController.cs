@@ -50,7 +50,11 @@ public class PlayerController : MonoBehaviour
     public float lightCost = 0.25f;
     public float chargePerEnemy = 0.25f;
     public float lightCooldown = 1.0f;
+    [Tooltip("How many seconds it takes for the lightCost to deplete while lit.")]
+    public float lightActiveDuration = 4f;
     private bool _isLightUsable = true;
+    private bool _isLightActive = false;
+    private float _lightDrainAmount = 0f;
 
     [Header("Interaction")]
     public Shrine nearbyShrine = null;
@@ -72,6 +76,7 @@ public class PlayerController : MonoBehaviour
     private bool _isFalling;
     private bool _isAttackable;
     internal bool isMovementFrozen = false;
+    internal bool isOnMovingPlatform = false;
 
     private float _climbJumpDelay = 0.2f;
     private float _attackEffectLifeTime = 0.05f;
@@ -108,16 +113,12 @@ public class PlayerController : MonoBehaviour
 
         jumpAction = new InputAction("Jump", binding: "<Keyboard>/space");
         jumpAction.AddBinding("<Gamepad>/buttonSouth");
-
         sprintAction = new InputAction("Sprint", binding: "<Keyboard>/k");
         sprintAction.AddBinding("<Gamepad>/buttonEast");
-
         attackAction = new InputAction("Attack", binding: "<Keyboard>/j");
         attackAction.AddBinding("<Gamepad>/buttonWest");
-
         interactAction = new InputAction("Interact", binding: "<Keyboard>/u");
         interactAction.AddBinding("<Gamepad>/buttonNorth");
-
         useFoodAction = new InputAction("UseFood", binding: "<Keyboard>/i");
         useRedPowderAction = new InputAction("UseRedPowder", binding: "<Keyboard>/o");
     }
@@ -149,10 +150,28 @@ public class PlayerController : MonoBehaviour
 
         UpdateLightBar();
     }
-
     private void Update()
     {
         updatePlayerState();
+
+        // Gradual light drain (Only drains the amount of lightCost)
+        if (_isLightActive)
+        {
+            float drainRate = lightCost / lightActiveDuration;
+            float actualDrain = drainRate * Time.deltaTime;
+
+            lightCharge -= actualDrain;
+            _lightDrainAmount -= actualDrain;
+
+            // Stop draining once the specific cost amount has been depleted
+            if (_lightDrainAmount <= 0f || lightCharge <= 0f)
+            {
+                _isLightActive = false;
+                _lightDrainAmount = 0f;
+            }
+            UpdateLightBar();
+        }
+
         if (_isInputEnabled)
         {
             move(); jumpControl(); fallControl(); sprintControl(); attackControl(); InteractionControl(); ItemControl();
@@ -224,7 +243,8 @@ public class PlayerController : MonoBehaviour
         float verticalVelocity = _rigidbody.linearVelocity.y;
         _animator.SetBool("IsDown", verticalVelocity < 0);
 
-        if (_isGrounded && Mathf.Abs(verticalVelocity) < 0.1f)
+        // If we are on a moving platform, we are grounded regardless of our Y velocity
+        if (_isGrounded && (isOnMovingPlatform || Mathf.Abs(verticalVelocity) < 0.1f))
         {
             _animator.SetBool("IsJump", false); _animator.ResetTrigger("IsJumpFirst");
             _animator.ResetTrigger("IsJumpSecond"); _animator.SetBool("IsDown", false);
@@ -279,10 +299,8 @@ public class PlayerController : MonoBehaviour
 
             if (_isLightUsable && lightCharge >= lightCost)
             {
-                if (nearbyShrine != null)
-                    StartShrineDialogue();
-                else
-                    UseLightPower();
+                if (nearbyShrine != null) StartShrineDialogue();
+                else UseLightPower();
             }
             else
             {
@@ -531,8 +549,19 @@ public class PlayerController : MonoBehaviour
         _animator.Update(0f);
     }
 
-    public void CollectFood() { foodCount++; }
-    public void CollectRedPowder() { redPowderCount++; }
+    public void CollectFood()
+    {
+        foodCount++;
+        HealthDisplay hd = FindObjectOfType<HealthDisplay>();
+        if (hd != null) hd.ShowFoodGain();
+    }
+
+    public void CollectRedPowder()
+    {
+        redPowderCount++;
+        HealthDisplay hd = FindObjectOfType<HealthDisplay>();
+        if (hd != null) hd.ShowRedPowderGain();
+    }
 
     public void AddLightCharge()
     {
@@ -545,27 +574,24 @@ public class PlayerController : MonoBehaviour
 
     private void UseLightPower()
     {
-        lightCharge -= lightCost;
-        if (lightCharge < 0) lightCharge = 0;
         _isLightUsable = false;
+        _isLightActive = true;
+        _lightDrainAmount = lightCost; // Only drain the cost
 
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
         if (worldLight != null) worldLight.ResetLight();
 
-        UpdateLightBar();
         StartCoroutine(LightCooldownCoroutine());
     }
 
     private void StartShrineDialogue()
     {
-        lightCharge -= lightCost;
-        if (lightCharge < 0) lightCharge = 0;
         _isLightUsable = false;
+        _isLightActive = true;
+        _lightDrainAmount = lightCost; // Only drain the cost
 
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
         if (worldLight != null) worldLight.ResetLight();
-
-        UpdateLightBar();
 
         if (nearbyShrine != null)
         {
@@ -590,5 +616,12 @@ public class PlayerController : MonoBehaviour
         //}
     }
 
-    private IEnumerator LightCooldownCoroutine() { yield return new WaitForSeconds(lightCooldown); _isLightUsable = true; }
+    private IEnumerator LightCooldownCoroutine()
+    {
+        // Wait until the light finishes draining
+        while (_isLightActive) yield return null;
+        // Then apply the standard cooldown
+        yield return new WaitForSeconds(lightCooldown);
+        _isLightUsable = true;
+    }
 }

@@ -22,6 +22,8 @@ public class ElevatorPlatform : MonoBehaviour
     private bool _isAtTarget;
 
     private Rigidbody2D _rigidbody;
+    private Rigidbody2D _playerRb;
+    private PlayerController _playerController;
     private Coroutine _returnCoroutine;
 
     private Transform _currentPlayer;
@@ -33,7 +35,6 @@ public class ElevatorPlatform : MonoBehaviour
         _startPosition = transform.position;
         _targetPosition = _startPosition + new Vector3(0f, travelDistance, 0f);
 
-        // Recommended settings
         _rigidbody.bodyType = RigidbodyType2D.Kinematic;
         _rigidbody.interpolation = RigidbodyInterpolation2D.Interpolate;
     }
@@ -59,7 +60,15 @@ public class ElevatorPlatform : MonoBehaviour
                 _targetPosition,
                 moveSpeed * Time.fixedDeltaTime);
 
+            Vector2 delta = newPos - _rigidbody.position;
             _rigidbody.MovePosition(newPos);
+
+            if (_playerRb != null)
+            {
+                Vector2 playerVel = _playerRb.linearVelocity;
+                playerVel.y = delta.y / Time.fixedDeltaTime;
+                _playerRb.linearVelocity = playerVel;
+            }
 
             _isAtTarget = false;
         }
@@ -79,7 +88,15 @@ public class ElevatorPlatform : MonoBehaviour
                 _startPosition,
                 returnSpeed * Time.fixedDeltaTime);
 
+            Vector2 delta = newPos - _rigidbody.position;
             _rigidbody.MovePosition(newPos);
+
+            if (_playerRb != null)
+            {
+                Vector2 playerVel = _playerRb.linearVelocity;
+                playerVel.y = delta.y / Time.fixedDeltaTime;
+                _playerRb.linearVelocity = playerVel;
+            }
         }
         else
         {
@@ -102,9 +119,14 @@ public class ElevatorPlatform : MonoBehaviour
             _isReturning = false;
 
             _currentPlayer = collision.transform;
+            _playerRb = collision.collider.GetComponent<Rigidbody2D>();
+            _playerController = collision.collider.GetComponent<PlayerController>();
 
             // Make player move with elevator
             _currentPlayer.SetParent(transform);
+
+            if (_playerController != null)
+                _playerController.isOnMovingPlatform = true;
 
             if (_returnCoroutine != null)
             {
@@ -119,12 +141,17 @@ public class ElevatorPlatform : MonoBehaviour
         if (collision.collider.gameObject != GlobalController.Instance.player)
             return;
 
+        if (_playerController != null)
+            _playerController.isOnMovingPlatform = false;
+
         if (_currentPlayer != null)
         {
             _currentPlayer.SetParent(null);
             _currentPlayer = null;
         }
 
+        _playerRb = null;
+        _playerController = null;
         _isPlayerOn = false;
 
         if (_returnCoroutine != null)

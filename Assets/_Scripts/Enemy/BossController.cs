@@ -6,17 +6,19 @@ public class BossController : EnemyController
 {
     [Header("Boss Settings")]
     public BossWall arenaWall;          // The wall blocking the exit
-    public Shrine shrine;         // Changed from Shrine to EndShrine
+    public Shrine shrine;               // Changed from Shrine to EndShrine
     public float activationDistance = 10f;
     public float attackDistance = 2.5f;
     public float moveSpeed = 2f;
     public float attackCooldown = 2f;
     public float attackDuration = 1.2f; // How long the attack animation lasts before boss can move again
+    public float activationDelay = 1f;  // How long to wait after activation before moving
 
     [Header("VFX")]
     public GameObject fireVFX; // Assign your Particle System child object here
 
     private bool _isActivated = false;
+    private bool _isActivating = false; // New flag for the 1-second delay
     private bool _isAttacking = false;
     private float _lastAttackTime;
 
@@ -61,6 +63,9 @@ public class BossController : EnemyController
             return;
         }
 
+        // Wait for the 1-second activation delay before allowing movement
+        if (_isActivating) return;
+
         // Don't move or change states while attacking
         if (_isAttacking) return;
 
@@ -98,12 +103,22 @@ public class BossController : EnemyController
     private void ActivateBoss()
     {
         _isActivated = true;
+        _isActivating = true; // Start the delay
         _animator.SetBool("isInactive", false);
         _animator.SetTrigger("Activate");
 
-        // Turn on the fire VFX
+        // Turn on the fire VFX immediately
         if (fireVFX != null)
             fireVFX.SetActive(true);
+
+        StartCoroutine(ActivationDelayRoutine());
+    }
+
+    private IEnumerator ActivationDelayRoutine()
+    {
+        // Wait for 1 second before the boss can move
+        yield return new WaitForSeconds(activationDelay);
+        _isActivating = false;
     }
 
     private IEnumerator AttackRoutine()
