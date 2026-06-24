@@ -34,8 +34,7 @@ public class PlayerController : MonoBehaviour
     public Vector2 attackDownRecoil;
 
     [Header("Combat VFX")]
-    public Transform axeTransform; // Drag the tip of your player's axe here in the inspector
-
+    public Transform axeTransform;
     public GameObject attackUpEffect;
     public GameObject attackForwardEffect;
     public GameObject attackDownEffect;
@@ -51,7 +50,7 @@ public class PlayerController : MonoBehaviour
     public float chargePerEnemy = 0.25f;
     public float lightCooldown = 1.0f;
     [Tooltip("How many seconds it takes for the lightCost to deplete while lit.")]
-    public float lightActiveDuration = 4f;
+    public float lightActiveDuration = 1f; // Reduced from 4f to 1f so it drains during the flash
     private bool _isLightUsable = true;
     private bool _isLightActive = false;
     private float _lightDrainAmount = 0f;
@@ -86,6 +85,8 @@ public class PlayerController : MonoBehaviour
     private Transform _transform;
     private SpriteRenderer _spriteRenderer;
     private BoxCollider2D _boxCollider;
+
+    private CameraFollow _cameraFollow; // Reference to camera for looking up/down
 
     [Header("New Input System Actions")]
     public InputAction moveAction;
@@ -148,13 +149,15 @@ public class PlayerController : MonoBehaviour
         _spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
         _boxCollider = gameObject.GetComponent<BoxCollider2D>();
 
+        _cameraFollow = FindObjectOfType<CameraFollow>(); // Find camera
+
         UpdateLightBar();
     }
+
     private void Update()
     {
         updatePlayerState();
 
-        // Gradual light drain (Only drains the amount of lightCost)
         if (_isLightActive)
         {
             float drainRate = lightCost / lightActiveDuration;
@@ -163,7 +166,6 @@ public class PlayerController : MonoBehaviour
             lightCharge -= actualDrain;
             _lightDrainAmount -= actualDrain;
 
-            // Stop draining once the specific cost amount has been depleted
             if (_lightDrainAmount <= 0f || lightCharge <= 0f)
             {
                 _isLightActive = false;
@@ -175,6 +177,13 @@ public class PlayerController : MonoBehaviour
         if (_isInputEnabled)
         {
             move(); jumpControl(); fallControl(); sprintControl(); attackControl(); InteractionControl(); ItemControl();
+        }
+
+        // Handle Camera Vertical Look (Up/Down arrows or W/S)
+        if (_cameraFollow != null)
+        {
+            Vector2 moveInput = moveAction.ReadValue<Vector2>();
+            _cameraFollow.SetVerticalLook(moveInput.y);
         }
     }
 

@@ -5,72 +5,166 @@ public class CameraFollow : MonoBehaviour
     [Header("Target")]
     public Transform target;
 
-    [Header("Camera Dynamics")]
-    [Tooltip("How smooth the camera catches up to the player.")]
-    public float smoothTime = 0.15f;
-    [Tooltip("The area in the center of the screen where the camera doesn't move.")]
+    [Header("Follow")]
+    public float smoothTimeX = 0.12f;
+    public float smoothTimeY = 0.18f;
     public Vector2 deadZone = new Vector2(2f, 1.5f);
-    [Tooltip("How far ahead the camera looks in the direction the player is moving.")]
-    public float lookAheadDistance = 2f;
-    [Tooltip("How fast the look-ahead shifts.")]
-    public float lookAheadSpeed = 2f;
 
-    private Vector3 _velocity = Vector3.zero;
-    private float _currentLookAheadX = 0f;
-    private float _targetLookAheadX = 0f;
+    [Header("Horizontal Look Ahead")]
+    public float lookAheadDistance = 2f;
+    public float lookAheadLerpSpeed = 8f;
+    public float horizontalMoveThreshold = 0.05f;
+
+    [Header("Vertical Look")]
+    public float verticalLookDistance = 3f;
+    public float verticalLookLerpSpeed = 8f;
+
+    [Tooltip("How long the player must hold up/down before the camera starts looking.")]
+    public float verticalLookHoldDelay = 0.12f;
+
     private Vector3 _lastTargetPosition;
 
-    void Start()
+    private float _currentLookAheadX;
+    private float _targetLookAheadX;
+
+    private float _currentVerticalLook;
+    private float _targetVerticalLook;
+    private float _verticalLookHoldTimer;
+
+    private float _velocityX;
+    private float _velocityY;
+
+    private Vector3 _shakeOffset;
+
+    private void Start()
     {
         if (target == null && GlobalController.Instance != null)
             target = GlobalController.Instance.player.transform;
 
+        if (target == null)
+            return;
+
         _lastTargetPosition = target.position;
 
-        // Snap to target immediately on start
         Vector3 startPos = target.position;
         startPos.z = transform.position.z;
         transform.position = startPos;
     }
 
-    void FixedUpdate()
+    private void LateUpdate()
     {
         if (target == null) return;
 
+        // Shake should never affect camera logic, only final rendering position.
+        _shakeOffset = CameraShake.Instance != null
+            ? CameraShake.Instance.GetShakeOffset()
+            : Vector3.zero;
+
+        // Camera position WITHOUT shake
+        Vector3 camPos = transform.position - _shakeOffset;
+
         Vector3 targetPos = target.position;
-        Vector3 currentPos = transform.position;
 
-        // Calculate movement delta to determine look-ahead
-        float moveDeltaX = target.position.x - _lastTargetPosition.x;
-        if (Mathf.Abs(moveDeltaX) > 0.01f)
-            _targetLookAheadX = Mathf.Sign(moveDeltaX) * lookAheadDistance;
+        // --------------------------------------------------
+        // 1) Horizontal look-ahead target
+        // --------------------------------------------------
+        float deltaX = targetPos.x - _lastTargetPosition.x;
 
-        // Smoothly transition the look-ahead
-        _currentLookAheadX = Mathf.Lerp(_currentLookAheadX, _targetLookAheadX, Time.deltaTime * lookAheadSpeed);
+        if (Mathf.Abs(deltaX) > horizontalMoveThreshold)
+            _targetLookAheadX = Mathf.Sign(deltaX) * lookAheadDistance;
 
-        float desiredX = target.position.x + _currentLookAheadX;
-        float desiredY = target.position.y;
+        _currentLookAheadX = Mathf.Lerp(
+            _currentLookAheadX,
+            _targetLookAheadX,
+            lookAheadLerpSpeed * Time.deltaTime
+        );
 
-        // Apply Deadzone check
-        Vector3 newTargetPos = currentPos;
+        // --------------------------------------------------
+        // 2) Vertical look target smoothing
+        // --------------------------------------------------
+        _currentVerticalLook = Mathf.Lerp(
+            _currentVerticalLook,
+            _targetVerticalLook,
+            verticalLookLerpSpeed * Time.deltaTime
+        );
 
-        float deltaX = desiredX - currentPos.x;
-        if (Mathf.Abs(deltaX) > deadZone.x)
+        // --------------------------------------------------
+        // 3) Build desired focus point
+        //    This is the important part:
+        //    vertical look is part of the desired target,
+        //    NOT added afterward.
+        // --------------------------------------------------
+        float desiredFocusX = targetPos.x + _currentLookAheadX;
+        float desiredFocusY = targetPos.y + _currentVerticalLook;
+
+        // --------------------------------------------------
+        // 4) Dead-zone solve
+        //    Move the camera only if the desired focus exits
+        //    the dead zone relative to the current camera pos.
+        // --------------------------------------------------
+        float targetCamX = camPos.x;
+        float targetCamY = camPos.y;
+
+        float diffX = desiredFocusX - camPos.x;
+        if (diffX > deadZone.x)
+            targetCamX = desiredFocusX - deadZone.x;
+        else if (diffX < -deadZone.x)
+            targetCamX = desiredFocusX + deadZone.x;
+
+        float diffY = desiredFocusY - camPos.y;
+        if (diffY > deadZone.y)
+            targetCamY = desiredFocusY - deadZone.y;
+        else if (diffY < -deadZone.y)
+            targetCamY = desiredFocusY + deadZone.y;
+
+        // --------------------------------------------------
+        // 5) Smooth toward the resolved camera target
+        // --------------------------------------------------
+        float newX = Mathf.SmoothDamp(camPos.x, targetCamX, ref _velocityX, smoothTimeX);
+        float newY = Mathf.SmoothDamp(camPos.y, targetCamY, ref _velocityY, smoothTimeY);
+
+        Vector3 finalPos = new Vector3(newX, newY, transform.position.z);
+        finalPos += _shakeOffset;
+
+        transform.position = finalPos;
+
+        _lastTargetPosition = targetPos;
+    }
+
+    /// <summary>
+    /// yInput should be:
+    ///  1 = look up
+    /// -1 = look down
+    ///  0 = neutral
+    /// </summary>
+    public void SetVerticalLook(float yInput)
+    {
+        // Optional hold delay so tapping up/down doesn't instantly move the camera.
+        if (Mathf.Abs(yInput) > 0.5f)
         {
-            newTargetPos.x = desiredX - Mathf.Sign(deltaX) * deadZone.x;
-        }
+            _verticalLookHoldTimer += Time.deltaTime;
 
-        float deltaY = desiredY - currentPos.y;
-        if (Mathf.Abs(deltaY) > deadZone.y)
+            if (_verticalLookHoldTimer >= verticalLookHoldDelay)
+                _targetVerticalLook = Mathf.Sign(yInput) * verticalLookDistance;
+        }
+        else
         {
-            newTargetPos.y = desiredY - Mathf.Sign(deltaY) * deadZone.y;
+            _verticalLookHoldTimer = 0f;
+            _targetVerticalLook = 0f;
         }
+    }
 
-        newTargetPos.z = transform.position.z;
+    /// <summary>
+    /// If you ever want to force-reset the camera look state (e.g. on respawn / cutscene).
+    /// </summary>
+    public void ResetLookOffsets()
+    {
+        _targetLookAheadX = 0f;
+        _currentLookAheadX = 0f;
 
-        // Smooth damp the camera position
-        transform.position = Vector3.SmoothDamp(transform.position, newTargetPos, ref _velocity, smoothTime);
+        _targetVerticalLook = 0f;
+        _currentVerticalLook = 0f;
 
-        _lastTargetPosition = target.position;
+        _verticalLookHoldTimer = 0f;
     }
 }
