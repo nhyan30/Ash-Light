@@ -5,6 +5,9 @@ public class CameraFollow : MonoBehaviour
     [Header("Target")]
     public Transform target;
 
+    [Header("Focus Offset")]
+    public float focusOffsetY = 1.5f;
+
     [Header("Follow")]
     public float smoothTimeX = 0.12f;
     public float smoothTimeY = 0.18f;
@@ -35,6 +38,7 @@ public class CameraFollow : MonoBehaviour
     private float _velocityY;
 
     private Vector3 _shakeOffset;
+    private Vector3 _followPosition;
 
     private void Start()
     {
@@ -45,6 +49,7 @@ public class CameraFollow : MonoBehaviour
             return;
 
         _lastTargetPosition = target.position;
+        _followPosition = transform.position;
 
         Vector3 startPos = target.position;
         startPos.z = transform.position.z;
@@ -61,7 +66,7 @@ public class CameraFollow : MonoBehaviour
             : Vector3.zero;
 
         // Camera position WITHOUT shake
-        Vector3 camPos = transform.position - _shakeOffset;
+        Vector3 camPos = _followPosition;
 
         Vector3 targetPos = target.position;
 
@@ -95,7 +100,7 @@ public class CameraFollow : MonoBehaviour
         //    NOT added afterward.
         // --------------------------------------------------
         float desiredFocusX = targetPos.x + _currentLookAheadX;
-        float desiredFocusY = targetPos.y + _currentVerticalLook;
+        float desiredFocusY = targetPos.y + focusOffsetY + _currentVerticalLook;
 
         // --------------------------------------------------
         // 4) Dead-zone solve
@@ -126,7 +131,14 @@ public class CameraFollow : MonoBehaviour
         Vector3 finalPos = new Vector3(newX, newY, transform.position.z);
         finalPos += _shakeOffset;
 
-        transform.position = finalPos;
+        //transform.position = finalPos;
+        _followPosition = new Vector3(
+    newX,
+    newY,
+    transform.position.z
+);
+
+        transform.position = _followPosition + _shakeOffset;
 
         _lastTargetPosition = targetPos;
     }

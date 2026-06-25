@@ -6,7 +6,6 @@ public class CameraShake : MonoBehaviour
 
     private Vector3 _shakeOffset = Vector3.zero;
     private float _shakeTimer = 0f;
-    private float _shakeDuration = 0f;
     private float _shakeMagnitude = 0f;
 
     void Awake()
@@ -16,7 +15,6 @@ public class CameraShake : MonoBehaviour
 
     public void Shake(float duration, float magnitude)
     {
-        _shakeDuration = duration;
         _shakeTimer = duration;
         _shakeMagnitude = magnitude;
     }
