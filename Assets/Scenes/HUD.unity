@@ -3801,6 +3801,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   fillImage: {fileID: 1623457408}
   smoothSpeed: 5
+  regularBarSprite: {fileID: -4093620233156422854, guid: 59ede09523b2e504b9c5f139620f9558,
+    type: 3}
+  bossBarSprite: {fileID: -7810623664522609962, guid: bd9e6803c91e2924e8729d0f60e0767e,
+    type: 3}
   parentRectTransform: {fileID: 481098670}
 --- !u!1 &1635694841
 GameObject:

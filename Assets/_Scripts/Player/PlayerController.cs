@@ -148,8 +148,7 @@ public class PlayerController : MonoBehaviour
         _transform = gameObject.GetComponent<Transform>();
         _spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
         _boxCollider = gameObject.GetComponent<BoxCollider2D>();
-
-        _cameraFollow = FindObjectOfType<CameraFollow>(); // Find camera
+        _cameraFollow = FindObjectOfType<CameraFollow>();
 
         UpdateLightBar();
     }
@@ -299,28 +298,70 @@ public class PlayerController : MonoBehaviour
 
         if (interactAction.WasPressedThisFrame())
         {
-            // End Shrine takes priority — no light charge required
+            WorldLightController worldLight = FindObjectOfType<WorldLightController>();
+            bool darknessEnabled = (worldLight != null && worldLight.enableDarknessSystem);
+
+            // Shrine Interaction
             if (nearbyShrine != null && nearbyShrine.CanInteract())
             {
-                nearbyShrine.Interact();
+                // If darkness system is disabled (e.g. Boss Level), require FULL charge to interact
+                if (!darknessEnabled)
+                {
+                    if (lightCharge >= 1.0f)
+                    {
+                        lightCharge = 0f; // Take full charge
+                        UpdateLightBar();
+                        _isLightUsable = false;
+                        StartCoroutine(LightCooldownCoroutine());
+                        nearbyShrine.Interact();
+                    }
+                    else
+                    {
+                        ProgressBar bar = FindObjectOfType<ProgressBar>();
+                        if (bar != null) bar.TriggerShake();
+                    }
+                }
+                // If darkness system is enabled, require standard lightCost
+                else
+                {
+                    if (_isLightUsable && lightCharge >= lightCost)
+                    {
+                        StartShrineDialogue();
+                    }
+                    else
+                    {
+                        ProgressBar bar = FindObjectOfType<ProgressBar>();
+                        if (bar != null) bar.TriggerShake();
+
+                        //Meter meter = FindObjectOfType<Meter>();
+                        //if (meter != null) meter.TriggerShake();
+                    }
+                }
                 return;
             }
 
-            if (_isLightUsable && lightCharge >= lightCost)
+            // Normal Light Power Usage (only if darkness system is enabled)
+            if (darknessEnabled)
             {
-                if (nearbyShrine != null) StartShrineDialogue();
-                else UseLightPower();
+                if (_isLightUsable && lightCharge >= lightCost)
+                {
+                    UseLightPower();
+                }
+                else
+                {
+                    ProgressBar bar = FindObjectOfType<ProgressBar>();
+                    if (bar != null) bar.TriggerShake();
+                }
             }
             else
             {
+                // Darkness disabled, no shrine, just shake the bar if they press U
                 ProgressBar bar = FindObjectOfType<ProgressBar>();
                 if (bar != null) bar.TriggerShake();
-
-                //Meter meter = FindObjectOfType<Meter>();
-                //if (meter != null) meter.TriggerShake();
             }
         }
     }
+
 
     private void ItemControl()
     {

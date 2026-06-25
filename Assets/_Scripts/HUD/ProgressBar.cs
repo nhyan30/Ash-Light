@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using DG.Tweening;
 
 public class ProgressBar : MonoBehaviour
@@ -9,6 +10,12 @@ public class ProgressBar : MonoBehaviour
 
     [Tooltip("How fast the bar visually catches up to the actual value.")]
     public float smoothSpeed = 5f;
+
+    [Header("Sprites")]
+    [Tooltip("The regular bar sprite used in Levels 1 and 2.")]
+    public Sprite regularBarSprite;
+    [Tooltip("The red bar sprite used in the Boss Level.")]
+    public Sprite bossBarSprite;
 
     [Header("Shake Feedback")]
     [Tooltip("The parent RectTransform to shake when TriggerShake is called.")]
@@ -23,6 +30,27 @@ public class ProgressBar : MonoBehaviour
 
         if (parentRectTransform == null && transform.parent != null)
             parentRectTransform = transform.parent.GetComponent<RectTransform>();
+
+        // Check if the BossLevel is currently loaded
+        bool isBossLevel = false;
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            if (SceneManager.GetSceneAt(i).name == "BossLevel")
+            {
+                isBossLevel = true;
+                break;
+            }
+        }
+
+        // Swap the sprite based on the level
+        if (isBossLevel && bossBarSprite != null)
+        {
+            fillImage.sprite = bossBarSprite;
+        }
+        else if (regularBarSprite != null)
+        {
+            fillImage.sprite = regularBarSprite;
+        }
 
         fillImage.fillAmount = _targetValue;
     }

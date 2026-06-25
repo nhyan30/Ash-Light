@@ -3,6 +3,10 @@ using UnityEngine;
 
 public class WorldLightController : MonoBehaviour
 {
+    [Header("System Control")]
+    [Tooltip("Uncheck this if you don't want the darkness cycle to happen (e.g. Boss Level).")]
+    public bool enableDarknessSystem = true;
+
     [Header("Light References")]
     public Light directionalLight;
     public Light spotLight;
@@ -45,7 +49,11 @@ public class WorldLightController : MonoBehaviour
         directionalLight.intensity = baseIntensity;
         if (spotLight != null) spotLight.range = baseSpotRange;
 
-        StartCoroutine(DarknessCycleCoroutine());
+        // Only start the darkness cycle if enabled
+        if (enableDarknessSystem)
+        {
+            StartCoroutine(DarknessCycleCoroutine());
+        }
     }
 
     private IEnumerator DarknessCycleCoroutine()
@@ -80,7 +88,6 @@ public class WorldLightController : MonoBehaviour
 
         while (elapsed < halfDur)
         {
-            // Add color lerping back here if you still use it
             elapsed += Time.deltaTime;
             yield return null;
         }
@@ -117,7 +124,11 @@ public class WorldLightController : MonoBehaviour
             yield return null;
         }
 
-        StartCoroutine(DarknessCycleCoroutine());
+        // Only restart the cycle if the system is enabled
+        if (enableDarknessSystem)
+        {
+            StartCoroutine(DarknessCycleCoroutine());
+        }
     }
 
     private IEnumerator DarknessDamageCoroutine()
