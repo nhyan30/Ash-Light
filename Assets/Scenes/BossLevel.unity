@@ -1305,7 +1305,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fd377301130ba7f42a56e08f4a82e226, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  shakeDuration: 0.5
+  shakeDuration: 0.4
   shakeMagnitude: 0.8
 --- !u!1001 &1000022139
 PrefabInstance:
@@ -1902,6 +1902,12 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &1732009148 stripped
+SpriteRenderer:
+  m_CorrespondingSourceObject: {fileID: 5964406216328470795, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+    type: 3}
+  m_PrefabInstance: {fileID: 7194895740313701014}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &7194895740313701014
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1912,8 +1918,28 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
+      propertyPath: m_Size.x
+      value: 5.579479
+      objectReference: {fileID: 0}
+    - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: m_Size.y
+      value: 1.3902068
+      objectReference: {fileID: 0}
+    - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
       propertyPath: m_Material
       value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: m_Offset.x
+      value: -0.13487256
+      objectReference: {fileID: 0}
+    - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: m_Offset.y
+      value: -2.2203376
       objectReference: {fileID: 0}
     - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
@@ -1932,6 +1958,21 @@ PrefabInstance:
       objectReference: {fileID: 964397258}
     - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
+      propertyPath: hurtColor.a
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: attackDistance
+      value: 3.8
+      objectReference: {fileID: 0}
+    - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: _spriteRenderer
+      value: 
+      objectReference: {fileID: 1732009148}
+    - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
       propertyPath: soulParticlePrefab
       value: 
       objectReference: {fileID: 1546139075550801490, guid: da407497808e1744bb28e86be33b5e8f,
@@ -1940,6 +1981,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: Boss
+      objectReference: {fileID: 0}
+    - target: {fileID: 5964406216328470795, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: m_SpriteSortPoint
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7252382054089137973, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}

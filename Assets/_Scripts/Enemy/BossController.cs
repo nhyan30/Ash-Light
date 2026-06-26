@@ -6,27 +6,32 @@ public class BossController : EnemyController
 {
     [Header("Boss Settings")]
     public BossWall arenaWall;          // The wall blocking the exit
-    public Shrine shrine;               // Changed from Shrine to EndShrine
+    public Shrine shrine;
     public float activationDistance = 10f;
     public float attackDistance = 2.5f;
     public float moveSpeed = 2f;
     public float attackCooldown = 2f;
-    public float attackDuration = 1.2f; // How long the attack animation lasts before boss can move again
-    public float activationDelay = 1f;  // How long to wait after activation before moving
+    public float attackDuration = 1.2f; // How long the attack animation lasts
+    public float activationDelay = 1f; // How long to wait after activation before moving
+
+    [Header("Colors")]
+    public Color hurtColor = new Color(1f, 0f, 0f, 0.78f); // Red with alpha
 
     [Header("VFX")]
-    public GameObject fireVFX; // Assign your Particle System child object here
+    public GameObject fireVFX;
 
     private bool _isActivated = false;
-    private bool _isActivating = false; // New flag for the 1-second delay
+    private bool _isActivating = false;
     private bool _isAttacking = false;
     private float _lastAttackTime;
+    private Coroutine _hurtRoutine;
 
     private Transform _playerTransform;
     private Transform _transform;
     private Rigidbody2D _rigidbody;
     private Collider2D _collider;
     private Animator _animator;
+    private SpriteRenderer _spriteRenderer; // Array to hold all sprite renderers
 
     void Start()
     {
@@ -35,6 +40,7 @@ public class BossController : EnemyController
         _rigidbody = GetComponent<Rigidbody2D>();
         _collider = GetComponent<Collider2D>();
         _animator = GetComponent<Animator>();
+        _spriteRenderer = GetComponent<SpriteRenderer>();
 
         // Allow attacking immediately if the player is already in range upon activation
         _lastAttackTime = -attackCooldown;
@@ -100,6 +106,10 @@ public class BossController : EnemyController
         }
     }
 
+    // Hides the base OnCollisionEnter2D. 
+    // The boss's collider will still keep it on the ground, but it WON'T hurt the player on contact anymore!
+    private void OnCollisionEnter2D(Collision2D collision) { }
+
     private void ActivateBoss()
     {
         _isActivated = true;
@@ -131,10 +141,37 @@ public class BossController : EnemyController
         _animator.SetBool("isWalking", false);
         _animator.SetTrigger("Attack");
 
-        // Wait for the attack animation to finish
-        yield return new WaitForSeconds(attackDuration);
+        // Wait for the wind-up animation (hand rising)
+        yield return new WaitForSeconds(0.1f);
+
+        // Strike! Check for player hit exactly when the hand comes down
+        DealAttackDamage();
+
+        // Wait for the recovery animation (hand lowering)
+        yield return new WaitForSeconds(attackDuration * 0.5f);
 
         _isAttacking = false;
+    }
+
+    private void DealAttackDamage()
+    {
+        // Direction the boss is facing
+        float facingX = _transform.localScale.x > 0 ? 1 : -1;
+
+        // Create a hitbox 1.5 units in front of the boss
+        Vector2 boxCenter = (Vector2)_transform.position + new Vector2(facingX * 1.5f, 0);
+        Vector2 boxSize = new Vector2(4f, 4f);
+
+        // Check if the player is inside this hitbox
+        Collider2D hit = Physics2D.OverlapBox(boxCenter, boxSize, 0, LayerMask.GetMask("Player"));
+        if (hit != null)
+        {
+            PlayerController player = hit.GetComponent<PlayerController>();
+            if (player != null)
+            {
+                player.hurt(damageToPlayer);
+            }
+        }
     }
 
     public override float behaveInterval()
@@ -154,14 +191,35 @@ public class BossController : EnemyController
             return;
         }
 
-        // Play getting hit animation
-        _animator.SetTrigger("Hit");
+        // Start the code-based hurt flash
+        if (_hurtRoutine != null) StopCoroutine(_hurtRoutine);
+        _hurtRoutine = StartCoroutine(HurtFlashRoutine());
+    }
+
+    private IEnumerator HurtFlashRoutine()
+    {
+        _spriteRenderer.color = hurtColor;
+        yield return new WaitForSeconds(0.1f); // Stay red for 0.1 seconds
+
+        // Fade back to white over 0.2 seconds
+        float elapsed = 0f;
+        float duration = 0.2f;
+        while (elapsed < duration)
+        {
+            _spriteRenderer.color = Color.Lerp(hurtColor, Color.white, elapsed / duration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+        _spriteRenderer.color = Color.white;
     }
 
     protected override void die()
     {
         SpawnSoulParticles();
+
         _animator.SetTrigger("Dead");
+        StartCoroutine(FadeToDeadAlpha());
+
         _rigidbody.linearVelocity = Vector2.zero;
 
         // Change layer so the player can walk through the corpse without taking damage
@@ -175,14 +233,32 @@ public class BossController : EnemyController
         if (_collider is BoxCollider2D box)
         {
             box.offset = Vector2.zero;
+            box.size = new Vector2(box.size.x, 2.5f);
         }
 
-        // --- NEW: Destroy the wall blocking the exit ---
         if (arenaWall != null)
             arenaWall.DestroyWall();
 
-        // --- NEW: Activate the End Shrine so the player can interact with it ---
         if (shrine != null)
             shrine.ActivateShrine();
+    }
+
+    private IEnumerator FadeToDeadAlpha()
+    {
+        float duration = 0.3f;
+        float elapsed = 0f;
+
+        Color startColor = _spriteRenderer.color;
+        Color targetColor = startColor;
+        targetColor.a = 0.8f;
+
+        while (elapsed < duration)
+        {
+            _spriteRenderer.color = Color.Lerp(startColor, targetColor, elapsed / duration);
+            elapsed += Time.deltaTime;
+            yield return null;
+        }
+
+        _spriteRenderer.color = targetColor;
     }
 }
