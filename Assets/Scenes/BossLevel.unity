@@ -801,6 +801,12 @@ PrefabInstance:
       propertyPath: enableDarknessSystem
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
+        type: 3}
+      propertyPath: shrineTransferVFX
+      value: 
+      objectReference: {fileID: 1546139075550801490, guid: da407497808e1744bb28e86be33b5e8f,
+        type: 3}
     - target: {fileID: 8330108626213870137, guid: 2870135477308304ea5324effce53a3f,
         type: 3}
       propertyPath: m_Name
@@ -1646,6 +1652,11 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 940544233754711998, guid: 12416a30aa90c734cacf2a7c68cc8623,
+        type: 3}
+      propertyPath: waitForParticlesToActivate
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 3901119231635141876, guid: 12416a30aa90c734cacf2a7c68cc8623,
         type: 3}
       propertyPath: m_LocalPosition.x
@@ -1919,12 +1930,12 @@ PrefabInstance:
     - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
       propertyPath: m_Size.x
-      value: 5.579479
+      value: 5.797506
       objectReference: {fileID: 0}
     - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
       propertyPath: m_Size.y
-      value: 1.3902068
+      value: 5.988561
       objectReference: {fileID: 0}
     - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
@@ -1934,17 +1945,17 @@ PrefabInstance:
     - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
       propertyPath: m_Offset.x
-      value: -0.13487256
+      value: -0.17554212
       objectReference: {fileID: 0}
     - target: {fileID: 1555884001624930033, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
       propertyPath: m_Offset.y
-      value: -2.2203376
+      value: 0.07883954
       objectReference: {fileID: 0}
     - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
       propertyPath: health
-      value: 10
+      value: 4
       objectReference: {fileID: 0}
     - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
@@ -1958,8 +1969,18 @@ PrefabInstance:
       objectReference: {fileID: 964397258}
     - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}
+      propertyPath: moveSpeed
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
       propertyPath: hurtColor.a
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
+        type: 3}
+      propertyPath: attackCooldown
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 1892150351040208831, guid: 14a48eaa35b4774459f9d97f2304b8fe,
         type: 3}

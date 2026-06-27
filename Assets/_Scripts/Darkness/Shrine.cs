@@ -1,8 +1,8 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using TMPro; // Required for TextMeshProUGUI
-using DG.Tweening; // Required for DOTween
+using TMPro;
+using DG.Tweening;
 
 public class Shrine : MonoBehaviour
 {
@@ -15,6 +15,10 @@ public class Shrine : MonoBehaviour
     [Tooltip("Shown when shrine is active (e.g. statue + fire particles).")]
     public GameObject activeVisual;
 
+    [Header("Boss Level Settings")]
+    [Tooltip("If true, the shrine will remain visually inactive until the homing particles ignite it.")]
+    public bool waitForParticlesToActivate = false;
+
     [Header("Dialogue")]
     public DialogueLine[] dialogueLines;
     public string creditsSceneName = "Credits";
@@ -25,7 +29,6 @@ public class Shrine : MonoBehaviour
     private bool _triggered = false;
     private bool _playerInRange = false;
 
-    // HUD Prompt References
     private CanvasGroup _promptCanvasGroup;
     private TextMeshProUGUI _promptText;
     private DarknessPrompt _darknessPrompt;
@@ -38,7 +41,6 @@ public class Shrine : MonoBehaviour
         if (inactiveVisual != null) inactiveVisual.SetActive(true);
         if (activeVisual != null) activeVisual.SetActive(false);
 
-        // Find the HUD Prompt dynamically
         GameObject promptObj = GameObject.Find("LightPromptUI");
         if (promptObj != null)
         {
@@ -51,26 +53,24 @@ public class Shrine : MonoBehaviour
 
     void Update()
     {
-        // Don't run proximity logic while dialogue is open or after we've triggered the end
         if (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive) return;
         if (_triggered) return;
 
         float distance = Vector2.Distance(transform.position, _playerTransform.position);
         bool inRange = distance <= interactRadius;
 
-        // Activate (light the fire) when player gets close
-        if (inRange && !_isActive)
-            ActivateShrine();
-        // Deactivate (turn off fire) if player walks away
-        else if (!inRange && _isActive)
-            DeactivateShrine();
+        if (!waitForParticlesToActivate)
+        {
+            if (inRange && !_isActive)
+                ActivateShrine();
+            else if (!inRange && _isActive)
+                DeactivateShrine();
+        }
 
-        // Show/hide interact prompt
         if (inRange != _playerInRange)
         {
             _playerInRange = inRange;
 
-            // Register/unregister with the player so its U key can interact with us
             if (inRange)
                 _playerController.nearbyShrine = this;
             else if (_playerController.nearbyShrine == this)
@@ -83,6 +83,15 @@ public class Shrine : MonoBehaviour
     public void ActivateShrine()
     {
         _isActive = true;
+
+        if (!waitForParticlesToActivate)
+        {
+            IgniteVisuals();
+        }
+    }
+
+    public void IgniteVisuals()
+    {
         if (inactiveVisual != null) inactiveVisual.SetActive(false);
         if (activeVisual != null) activeVisual.SetActive(true);
     }
@@ -90,28 +99,36 @@ public class Shrine : MonoBehaviour
     private void DeactivateShrine()
     {
         _isActive = false;
-        if (inactiveVisual != null) inactiveVisual.SetActive(true);
-        if (activeVisual != null) activeVisual.SetActive(false);
+        if (!waitForParticlesToActivate)
+        {
+            if (inactiveVisual != null) inactiveVisual.SetActive(true);
+            if (activeVisual != null) activeVisual.SetActive(false);
+        }
+    }
+
+    public void StartActivationSequence()
+    {
+        _triggered = true;
+        UpdatePromptUI(false);
     }
 
     private void UpdatePromptUI(bool show)
     {
-        // Tell the DarknessPrompt script to stop overriding our prompt
         if (_darknessPrompt != null)
             _darknessPrompt.ForceHide = show;
 
         if (_promptCanvasGroup != null)
         {
-            _promptCanvasGroup.DOKill(); // Stop any ongoing fades
+            _promptCanvasGroup.DOKill();
 
             if (show)
             {
                 if (_promptText != null) _promptText.text = "Interact";
-                _promptCanvasGroup.alpha = 1f; // Show immediately
+                _promptCanvasGroup.alpha = 1f;
             }
             else
             {
-                _promptCanvasGroup.alpha = 0f; // Hide immediately
+                _promptCanvasGroup.alpha = 0f;
             }
         }
     }
@@ -123,8 +140,8 @@ public class Shrine : MonoBehaviour
 
     public void Interact()
     {
-        if (!CanInteract()) return;
-        _triggered = true;
+        // Removed the CanInteract check here because StartActivationSequence already sets _triggered to true.
+        // The PlayerController already verifies CanInteract() before starting the sequence.
 
         // Hide the prompt immediately upon interaction
         UpdatePromptUI(false);
@@ -142,7 +159,6 @@ public class Shrine : MonoBehaviour
 
     private IEnumerator WaitForDialogueThenLoadCredits()
     {
-        // Wait for dialogue to actually start
         float timeout = 2f;
         float t = 0f;
         while (DialogueManager.Instance != null && !DialogueManager.Instance.isDialogueActive && t < timeout)
@@ -151,11 +167,9 @@ public class Shrine : MonoBehaviour
             yield return null;
         }
 
-        // Wait until the player finishes advancing the dialogue
         while (DialogueManager.Instance != null && DialogueManager.Instance.isDialogueActive)
             yield return null;
 
-        // Brief breath before transitioning
         yield return new WaitForSeconds(0.5f);
 
         SceneManager.LoadScene(creditsSceneName);

@@ -57,6 +57,9 @@ public class PlayerController : MonoBehaviour
 
     [Header("Interaction")]
     public Shrine nearbyShrine = null;
+    [Tooltip("Assign the Homing Particle prefab here to transfer charge to the shrine.")]
+    public GameObject shrineTransferVFX;
+
 
     [Header("Collectibles")]
     public int foodCount = 0;
@@ -304,16 +307,15 @@ public class PlayerController : MonoBehaviour
             // Shrine Interaction
             if (nearbyShrine != null && nearbyShrine.CanInteract())
             {
-                // If darkness system is disabled (e.g. Boss Level), require FULL charge to interact
+                // Boss Level Shrine (Darkness disabled)
                 if (!darknessEnabled)
                 {
                     if (lightCharge >= 1.0f)
                     {
-                        lightCharge = 0f; // Take full charge
-                        UpdateLightBar();
-                        _isLightUsable = false;
-                        StartCoroutine(LightCooldownCoroutine());
-                        nearbyShrine.Interact();
+                        Shrine targetShrine = nearbyShrine; // Cache it before clearing
+                        nearbyShrine = null; // Clear immediately to prevent double triggers
+                        targetShrine.StartActivationSequence();
+                        StartCoroutine(BossShrineSequence(targetShrine));
                     }
                     else
                     {
@@ -321,7 +323,7 @@ public class PlayerController : MonoBehaviour
                         if (bar != null) bar.TriggerShake();
                     }
                 }
-                // If darkness system is enabled, require standard lightCost
+                // Normal Level Shrine (Darkness enabled)
                 else
                 {
                     if (_isLightUsable && lightCharge >= lightCost)
@@ -340,7 +342,7 @@ public class PlayerController : MonoBehaviour
                 return;
             }
 
-            // Normal Light Power Usage (only if darkness system is enabled)
+            // Normal Light Power Usage 
             if (darknessEnabled)
             {
                 if (_isLightUsable && lightCharge >= lightCost)
@@ -361,7 +363,43 @@ public class PlayerController : MonoBehaviour
             }
         }
     }
+    // --- NEW: Coroutine for Boss Shrine Particle Transfer ---
+    private IEnumerator BossShrineSequence(Shrine targetShrine)
+    {
+        if (targetShrine == null) yield break;
 
+        _isLightUsable = false;
+        _isLightActive = true;
+        _lightDrainAmount = 1.0f; // Drain the full bar
+
+        HomingParticles homing = null;
+        if (shrineTransferVFX != null && axeTransform != null)
+        {
+            GameObject vfx = Instantiate(shrineTransferVFX, axeTransform.position, Quaternion.identity);
+            homing = vfx.GetComponent<HomingParticles>();
+            if (homing != null) homing.target = targetShrine.transform;
+        }
+
+        // Wait until the light finishes draining
+        while (_isLightActive) yield return null;
+
+        // Wait until the homing particles have finished arriving (object gets destroyed when done)
+        while (homing != null)
+        {
+            yield return null;
+        }
+
+        // NOW ignite the shrine visually
+        targetShrine.IgniteVisuals();
+
+        // Brief pause to admire the fire igniting
+        yield return new WaitForSeconds(0.5f);
+
+        // Trigger the dialogue/credits
+        targetShrine.Interact();
+
+        StartCoroutine(LightCooldownCoroutine());
+    }
 
     private void ItemControl()
     {

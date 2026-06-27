@@ -5,7 +5,7 @@ using UnityEngine;
 public class BossController : EnemyController
 {
     [Header("Boss Settings")]
-    public BossWall arenaWall;          // The wall blocking the exit
+    public BossWall arenaWall; // The wall blocking the exit
     public Shrine shrine;
     public float activationDistance = 10f;
     public float attackDistance = 2.5f;
@@ -30,12 +30,14 @@ public class BossController : EnemyController
     private Transform _transform;
     private Rigidbody2D _rigidbody;
     private Collider2D _collider;
+    private Collider2D _playerCollider; // Reference to player's collider
     private Animator _animator;
-    private SpriteRenderer _spriteRenderer; // Array to hold all sprite renderers
+    private SpriteRenderer _spriteRenderer;
 
     void Start()
     {
         _playerTransform = GlobalController.Instance.player.GetComponent<Transform>();
+        _playerCollider = GlobalController.Instance.player.GetComponent<Collider2D>(); // Get player collider
         _transform = GetComponent<Transform>();
         _rigidbody = GetComponent<Rigidbody2D>();
         _collider = GetComponent<Collider2D>();
@@ -56,6 +58,14 @@ public class BossController : EnemyController
     void Update()
     {
         if (health <= 0) return;
+
+        // Make the player pass through the boss when it's not attacking
+        if (_collider != null && _playerCollider != null)
+        {
+            bool shouldIgnore = !_isAttacking;
+            if (Physics2D.GetIgnoreCollision(_collider, _playerCollider) != shouldIgnore)
+                Physics2D.IgnoreCollision(_collider, _playerCollider, shouldIgnore);
+        }
 
         float distance = Vector2.Distance(_transform.position, _playerTransform.position);
 
