@@ -361,7 +361,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: If you want peace, prepare for war
+  m_text: Every light restored awakens another forgotten path
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: b2ce71f1c2b3f4c429753406bee62f05, type: 2}
   m_sharedMaterial: {fileID: 8602322294184653347, guid: b2ce71f1c2b3f4c429753406bee62f05,
@@ -389,8 +389,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 100
-  m_fontSizeBase: 100
+  m_fontSize: 80
+  m_fontSizeBase: 80
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5067,8 +5067,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uFE87\uFEAB\uFE8D \uFEDB\uFEE8\uFE96 \uFE97\uFEAE\uFBFE\uFEAA \uFE8D\uFEDF\uFEB4\uFEFC\uFEE1\u060C
-    \uFED3\uFE8E\uFEB3\uFE98\uFECC\uFEAA \uFEDF\uFEE0\uFEA4\uFEAE\uFE8F"
+  m_text: "\uFEDB\uFEDE \uFEE7\uFEEE\uFEAD \uFBFE\u064F\uFEB4\uFE98\uFECC\uFE8E\uFEA9\u060C
+    \uFBFE\uFEEE\uFED7\uFEC6 \uFEC3\uFEAE\uFBFE\uFED8\u064B\uFE8E \uFEE3\uFEE8\uFEB4\uFBFF\u064B\uFE8E
+    \uFE81\uFEA7\uFEAE"
   m_isRightToLeft: 1
   m_fontAsset: {fileID: 11400000, guid: 3fbde2e562e333d488bc46986fc6f4f1, type: 2}
   m_sharedMaterial: {fileID: -6949820610600499109, guid: 3fbde2e562e333d488bc46986fc6f4f1,
@@ -5096,8 +5097,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 100
-  m_fontSizeBase: 100
+  m_fontSize: 85
+  m_fontSizeBase: 85
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -5142,8 +5143,9 @@ MonoBehaviour:
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
   preserveNumbers: 0
   farsi: 1
-  originalText: "\u0625\u0630\u0627 \u0643\u0646\u062A \u062A\u0631\u064A\u062F \u0627\u0644\u0633\u0644\u0627\u0645\u060C
-    \u0641\u0627\u0633\u062A\u0639\u062F \u0644\u0644\u062D\u0631\u0628"
+  originalText: "\u0643\u0644 \u0646\u0648\u0631 \u064A\u064F\u0633\u062A\u0639\u0627\u062F\u060C
+    \u064A\u0648\u0642\u0638 \u0637\u0631\u064A\u0642\u064B\u0627 \u0645\u0646\u0633\u064A\u064B\u0627
+    \u0622\u062E\u0631"
   fixTags: 1
   forceFix: 0
 --- !u!222 &2126613029

@@ -8,23 +8,30 @@ using DG.Tweening;
 public class CreditsController : MonoBehaviour
 {
     [Header("References")]
-    [Tooltip("CanvasGroup that wraps all the credits text/names. Fades in on start.")]
+    [Tooltip("CanvasGroup for the Game Title (ASH & LIGHT).")]
+    public CanvasGroup titleCanvasGroup;
+    [Tooltip("CanvasGroup for the Subtitle (The journey has only begun).")]
+    public CanvasGroup subtitleCanvasGroup;
+    [Tooltip("CanvasGroup that wraps all the scrolling credits text/names.")]
     public CanvasGroup creditsCanvasGroup;
     [Tooltip("CanvasGroup for the 'Press U to skip' prompt.")]
     public CanvasGroup skipPromptCanvasGroup;
     [Tooltip("Solid black background image, full-screen.")]
     public Image blackBackground;
 
-    [Header("Scrolling (optional)")]
-    [Tooltip("Optional RectTransform containing the credits names that scrolls upward.")]
-    public RectTransform scrollingContent;
-    public float scrollSpeed = 60f; // pixels per second
 
-    [Header("Timing")]
-    public float fadeInDuration = 2f;
+    [Header("Title Sequence Timing")]
+    public float titleFadeInDuration = 3f;
+    public float titleHoldDuration = 3f;
+    public float subtitleFadeInDuration = 2f;
+    public float subtitleHoldDuration = 4f;
+    public float transitionToCreditsDuration = 2f;
+
+    [Header("Credits Timing")]
+    public float creditsFadeInDuration = 2f;
     public float skipPromptDelay = 15f;
     public float skipPromptFadeDuration = 0.5f;
-    public float creditsDuration = 60f; // total time before auto-exit
+    public float creditsDuration = 60f; // total time for scrolling names before auto-exit
 
     [Header("Scene")]
     public string menuSceneName = "Menu";
@@ -44,7 +51,9 @@ public class CreditsController : MonoBehaviour
 
     IEnumerator Start()
     {
-        // Initial state: credits invisible, prompt invisible, background solid black
+        // 1. Initial state: everything invisible, background solid black
+        if (titleCanvasGroup != null) titleCanvasGroup.alpha = 0f;
+        if (subtitleCanvasGroup != null) subtitleCanvasGroup.alpha = 0f;
         if (creditsCanvasGroup != null) creditsCanvasGroup.alpha = 0f;
         if (skipPromptCanvasGroup != null) skipPromptCanvasGroup.alpha = 0f;
         if (blackBackground != null)
@@ -52,15 +61,35 @@ public class CreditsController : MonoBehaviour
             Color c = blackBackground.color; c.a = 1f; blackBackground.color = c;
         }
 
-        // Fade IN the credits content from black
-        if (creditsCanvasGroup != null)
+        // 2. Fade in the Title
+        if (titleCanvasGroup != null)
         {
-            creditsCanvasGroup.DOFade(1f, fadeInDuration).SetEase(Ease.InOutQuad);
-            yield return new WaitForSeconds(fadeInDuration);
+            titleCanvasGroup.DOFade(1f, titleFadeInDuration).SetEase(Ease.InOutQuad);
+            yield return new WaitForSeconds(titleFadeInDuration + titleHoldDuration);
         }
 
-        // Wait, then reveal the skip prompt
-        yield return new WaitForSeconds(Mathf.Max(0f, skipPromptDelay - fadeInDuration));
+        // 3. Fade in the Subtitle
+        if (subtitleCanvasGroup != null)
+        {
+            subtitleCanvasGroup.DOFade(1f, subtitleFadeInDuration).SetEase(Ease.InOutQuad);
+            yield return new WaitForSeconds(subtitleFadeInDuration + subtitleHoldDuration);
+        }
+
+        // 4. Fade out Title and Subtitle
+        if (titleCanvasGroup != null) titleCanvasGroup.DOFade(0f, transitionToCreditsDuration).SetEase(Ease.InOutQuad);
+        if (subtitleCanvasGroup != null) subtitleCanvasGroup.DOFade(0f, transitionToCreditsDuration).SetEase(Ease.InOutQuad);
+
+        yield return new WaitForSeconds(transitionToCreditsDuration);
+
+        // 5. Fade in the Scrolling Credits
+        if (creditsCanvasGroup != null)
+        {
+            creditsCanvasGroup.DOFade(1f, creditsFadeInDuration).SetEase(Ease.InOutQuad);
+            yield return new WaitForSeconds(creditsFadeInDuration);
+        }
+
+        // 6. Wait, then reveal the skip prompt
+        yield return new WaitForSeconds(Mathf.Max(0f, skipPromptDelay));
         _canSkip = true;
 
         if (skipPromptCanvasGroup != null)
@@ -77,7 +106,7 @@ public class CreditsController : MonoBehaviour
                 });
         }
 
-        // Keep scrolling/playing until the total creditsDuration elapses
+        // 7. Keep scrolling until the total creditsDuration elapses
         float remaining = Mathf.Max(0f, creditsDuration - skipPromptDelay);
         yield return new WaitForSeconds(remaining);
 
@@ -86,14 +115,6 @@ public class CreditsController : MonoBehaviour
 
     void Update()
     {
-        // Optional scroll
-        if (scrollingContent != null)
-        {
-            Vector2 pos = scrollingContent.anchoredPosition;
-            pos.y += scrollSpeed * Time.deltaTime;
-            scrollingContent.anchoredPosition = pos;
-        }
-
         // Skip
         if (_canSkip && !_exiting && _interactAction.WasPressedThisFrame())
             GoToMenu();

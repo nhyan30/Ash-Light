@@ -1657,6 +1657,18 @@ PrefabInstance:
       propertyPath: waitForParticlesToActivate
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 940544233754711998, guid: 12416a30aa90c734cacf2a7c68cc8623,
+        type: 3}
+      propertyPath: dialogueLines.Array.data[0].arabicText
+      value: "\uFEAE\uFEA7\uFE81 \uFE8E\u064B\uFBFF\uFEB4\uFEE8\uFEE3 \uFE8E\u064B\uFED8\uFBFE\uFEAE\uFEC3
+        \uFEC6\uFED7\uFEEE\uFBFE \u060C\uFEA9\uFE8E\uFECC\uFE98\uFEB4\u064F\uFBFE
+        \u064D\uFEAD\uFEEE\uFEE7 \uFEDE\uFEDB"
+      objectReference: {fileID: 0}
+    - target: {fileID: 940544233754711998, guid: 12416a30aa90c734cacf2a7c68cc8623,
+        type: 3}
+      propertyPath: dialogueLines.Array.data[0].englishText
+      value: Every light restored awakens another forgotten path
+      objectReference: {fileID: 0}
     - target: {fileID: 3901119231635141876, guid: 12416a30aa90c734cacf2a7c68cc8623,
         type: 3}
       propertyPath: m_LocalPosition.x
