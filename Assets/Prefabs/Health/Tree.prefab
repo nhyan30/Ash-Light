@@ -77,8 +77,8 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: -612842365
   m_SortingLayer: 2
-  m_SortingOrder: 0
-  m_Sprite: {fileID: -5698937814805858833, guid: c2196c35bfbcfd845a9718772fd6296c,
+  m_SortingOrder: 1
+  m_Sprite: {fileID: 4692910988625864467, guid: a2fea5e6c89e56240ad0675d42b867be,
     type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
@@ -128,7 +128,7 @@ BoxCollider2D:
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 7.08, y: 4.68}
+    oldSize: {x: 7.28, y: 4.826667}
     newSize: {x: 1.06, y: 0.46}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -156,4 +156,4 @@ MonoBehaviour:
     type: 3}
   redPowderPrefab: {fileID: 5286216154603035783, guid: b26abc366babf1b4a90ffe50f265007d,
     type: 3}
-  redPowerChance: 0.1
+  redPowerChance: 0.35

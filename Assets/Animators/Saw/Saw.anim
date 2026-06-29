@@ -7,7 +7,7 @@ AnimationClip:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Saw
-  serializedVersion: 6
+  serializedVersion: 7
   m_Legacy: 0
   m_Compressed: 0
   m_UseHighQualityCurve: 1
@@ -18,17 +18,19 @@ AnimationClip:
   m_ScaleCurves: []
   m_FloatCurves: []
   m_PPtrCurves:
-  - curve:
+  - serializedVersion: 2
+    curve:
     - time: 0
-      value: {fileID: 21300000, guid: 588a37091140447a18996dd441e5e57c, type: 3}
+      value: {fileID: 21300000, guid: c7b152b81333c884a9ed1f49b496027c, type: 3}
     - time: 0.083333336
-      value: {fileID: 21300000, guid: e5e6c1a5bdf314c2d97e0ca8a2335e3e, type: 3}
+      value: {fileID: 21300000, guid: 5891537cc67beb042bcafe099f38b8b0, type: 3}
     - time: 0.16666667
-      value: {fileID: 21300000, guid: fbd8872c096fd4bb5b01bbb2ffa94280, type: 3}
+      value: {fileID: 21300000, guid: cdc9361ed10f82e498e3f667da14b53f, type: 3}
     attribute: m_Sprite
     path: 
     classID: 212
     script: {fileID: 0}
+    flags: 2
   m_SampleRate: 12
   m_WrapMode: 0
   m_Bounds:
@@ -43,10 +45,12 @@ AnimationClip:
       typeID: 212
       customType: 23
       isPPtrCurve: 1
+      isIntCurve: 0
+      isSerializeReferenceCurve: 0
     pptrCurveMapping:
-    - {fileID: 21300000, guid: 588a37091140447a18996dd441e5e57c, type: 3}
-    - {fileID: 21300000, guid: e5e6c1a5bdf314c2d97e0ca8a2335e3e, type: 3}
-    - {fileID: 21300000, guid: fbd8872c096fd4bb5b01bbb2ffa94280, type: 3}
+    - {fileID: 21300000, guid: c7b152b81333c884a9ed1f49b496027c, type: 3}
+    - {fileID: 21300000, guid: 5891537cc67beb042bcafe099f38b8b0, type: 3}
+    - {fileID: 21300000, guid: cdc9361ed10f82e498e3f667da14b53f, type: 3}
   m_AnimationClipSettings:
     serializedVersion: 2
     m_AdditiveReferencePoseClip: {fileID: 0}
