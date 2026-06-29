@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 8758824013011691635}
   - component: {fileID: 3813821529782166909}
   m_Layer: 0
-  m_Name: Particle System
+  m_Name: BGParticle System
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

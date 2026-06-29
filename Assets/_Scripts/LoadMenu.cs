@@ -1,38 +1,66 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
 
 public class LoadMenu : MonoBehaviour
 {
     string start="Level1";
     static int level;
-    public Text[] levelText=new Text[3];
+    public TextMeshProUGUI[] levelText=new TextMeshProUGUI[3];
     int[] levels=new int[3];
-    void Awake ()
+
+    [Header("Debug")]
+    [SerializeField] private bool unlockAllLevels = true;
+    void Awake()
     {
-        for (int i=0;i<=2;++i){
-            levels[i]=1;
-        }
-        if("BossLevel".Equals(PlayerPrefs.GetString("level"))){
+        // Make all levels interactable (Debug)
+        if (unlockAllLevels)
+        {
+            for (int i = 0; i < levels.Length; i++)
+            {
+                levels[i] = 1;
+            }
+
             return;
         }
-        if("Spawn".Equals(PlayerPrefs.GetString("level"))){
-            for (int i=1;i<=2;++i){
-                    levelText[i].color=new Color(1,0,0,1);
-                    levels[i]=0;
+
+        // Original code below
+        for (int i = 0; i <= 2; ++i)
+        {
+            levels[i] = 1;
+        }
+
+        if ("BossLevel".Equals(PlayerPrefs.GetString("level")))
+        {
+            return;
+        }
+
+        if ("Spawn".Equals(PlayerPrefs.GetString("level")))
+        {
+            for (int i = 1; i <= 2; ++i)
+            {
+                levelText[i].color = new Color(1, 0, 0, 1);
+                levels[i] = 0;
             }
         }
-        if(PlayerPrefs.GetString("level")==null){
-            for (int i=0;i<=2;++i){
-                    levelText[i].color=new Color(1,0,0,1);
-                    levels[i]=0;
+
+        if (PlayerPrefs.GetString("level") == null)
+        {
+            for (int i = 0; i <= 2; ++i)
+            {
+                levelText[i].color = new Color(1, 0, 0, 1);
+                levels[i] = 0;
             }
         }
-        level=stringToIntInPostive(PlayerPrefs.GetString("level").Remove(0,5));
-        for (int i=1;i<=2;++i){
-            if (level<i) {
-                levelText[i].color=new Color(1,0,0,1);
-                levels[i]=0;
+
+        level = stringToIntInPostive(PlayerPrefs.GetString("level").Remove(0, 5));
+
+        for (int i = 1; i <= 2; ++i)
+        {
+            if (level < i)
+            {
+                levelText[i].color = new Color(1, 0, 0, 1);
+                levels[i] = 0;
             }
         }
     }

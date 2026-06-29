@@ -27,7 +27,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4546858631861012813}
@@ -81,13 +81,12 @@ SpriteRenderer:
   m_SortingLayerID: -612842365
   m_SortingLayer: 2
   m_SortingOrder: 1
-  m_Sprite: {fileID: -4820910356589827921, guid: 51d7fe81eed948a4b96d20579a560096,
-    type: 3}
+  m_Sprite: {fileID: 21300000, guid: fb219ef8ccd5c4841bf5414a504856eb, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.17, y: 3.6}
+  m_Size: {x: 15.36, y: 10.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -120,7 +119,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 1, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 0.8, y: 0.8, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3901119231635141876}
@@ -169,13 +168,12 @@ SpriteRenderer:
   m_SortingLayerID: -612842365
   m_SortingLayer: 2
   m_SortingOrder: 1
-  m_Sprite: {fileID: 5767538752859545304, guid: 326dabd5bdbe22b47a680388b399d0d0,
-    type: 3}
+  m_Sprite: {fileID: 21300000, guid: 73e21cf77e3481640ac56cf6b340c2ee, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1.17, y: 3.6}
+  m_Size: {x: 15.36, y: 10.24}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -230,6 +228,7 @@ MonoBehaviour:
   interactRadius: 5
   inactiveVisual: {fileID: 3456262150956405829}
   activeVisual: {fileID: 3357663058147647286}
+  waitForParticlesToActivate: 0
   dialogueLines:
   - englishText: If you want peace, prepare for war
     arabicText: "\uFE8F\uFEAE\uFEA4\uFEE0\uFEDF \uFEAA\uFECC\uFE98\uFEB3\uFE8E\uFED3
@@ -247,12 +246,12 @@ PrefabInstance:
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 2.63
+      value: 3.59
       objectReference: {fileID: 0}
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
@@ -620,12 +619,12 @@ PrefabInstance:
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.92
+      value: 5.1
       objectReference: {fileID: 0}
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.09
+      value: -0.63
       objectReference: {fileID: 0}
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
@@ -724,12 +723,12 @@ PrefabInstance:
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
       propertyPath: m_LocalPosition.x
-      value: -3.83
+      value: -4.88
       objectReference: {fileID: 0}
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.09
+      value: -0.63
       objectReference: {fileID: 0}
     - target: {fileID: 728576751314082672, guid: c2f6a8962aac3814aa56cb9647c93470,
         type: 3}

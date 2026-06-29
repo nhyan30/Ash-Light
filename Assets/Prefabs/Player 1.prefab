@@ -110,6 +110,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8fb6e8555a99751499b8a85fda8dba06, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  enableDarknessSystem: 1
   directionalLight: {fileID: 8849284328401250739}
   spotLight: {fileID: 412394916974147891}
   baseIntensity: 0.5
@@ -850,11 +851,12 @@ MonoBehaviour:
   lightCooldown: 1
   lightActiveDuration: 1
   nearbyShrine: {fileID: 0}
+  shrineTransferVFX: {fileID: 0}
   foodCount: 0
   redPowderCount: 0
-  hitStopDuration: 0.06
+  hitStopDuration: 0.04
   shakeDuration: 0.1
-  shakeMagnitude: 0.15
+  shakeMagnitude: 0.3
   moveAction:
     m_Name: Move
     m_Type: 0
