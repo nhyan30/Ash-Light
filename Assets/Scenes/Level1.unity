@@ -15870,13 +15870,13 @@ PrefabInstance:
     - target: {fileID: 467615673257092156, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_Size.y
-      value: 2.32
+      value: 2.63
       objectReference: {fileID: 0}
     - target: {fileID: 467615673257092156, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_Sprite
       value: 
-      objectReference: {fileID: 21300000, guid: 875d880ccb429e14bb79eef39c97b00b,
+      objectReference: {fileID: 21300000, guid: 7fbcfe2bcac2c7c4d99aef1c4c10aec9,
         type: 3}
     - target: {fileID: 467615673257092156, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
@@ -15956,12 +15956,12 @@ PrefabInstance:
     - target: {fileID: 467615673257092158, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_SpriteTilingProperty.pivot.x
-      value: 0.50242054
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 467615673257092158, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_SpriteTilingProperty.pivot.y
-      value: 0.6689429
+      value: 0.5
       objectReference: {fileID: 0}
     - target: {fileID: 467615673257092158, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
@@ -15971,7 +15971,7 @@ PrefabInstance:
     - target: {fileID: 467615673257092158, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_SpriteTilingProperty.newSize.y
-      value: 2.32
+      value: 2.63
       objectReference: {fileID: 0}
     - target: {fileID: 467615673257092158, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
@@ -15981,7 +15981,7 @@ PrefabInstance:
     - target: {fileID: 467615673257092158, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_SpriteTilingProperty.oldSize.y
-      value: 2.32
+      value: 2.63
       objectReference: {fileID: 0}
     - target: {fileID: 467615673257092159, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
@@ -15992,7 +15992,7 @@ PrefabInstance:
         type: 3}
       propertyPath: triggered
       value: 
-      objectReference: {fileID: 21300000, guid: 4e03d93f0323bb54a912230b78d3a249,
+      objectReference: {fileID: 21300000, guid: 50e1e577e69f33e46972bab33b562c35,
         type: 3}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
