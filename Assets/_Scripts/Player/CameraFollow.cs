@@ -58,6 +58,9 @@ public class CameraFollow : MonoBehaviour
 
     private void LateUpdate()
     {
+        if (float.IsNaN(target.position.sqrMagnitude))
+            return;
+
         if (target == null) return;
 
         // Shake should never affect camera logic, only final rendering position.

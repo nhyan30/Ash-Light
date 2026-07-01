@@ -557,7 +557,17 @@ public class PlayerController : MonoBehaviour
                (layerName == "Enemy" || layerName == "Wall"))
             {
                 Vector2 hitPoint = hitRec.point;
-                Vector2 dirToHit = (hitPoint - origin).normalized;
+                //Vector2 dirToHit = (hitPoint - origin).normalized;
+                Vector2 dirToHit = hitPoint - origin;
+
+                if (dirToHit.sqrMagnitude < 0.0001f)
+                {
+                    dirToHit = Vector2.right; // or Vector2.up, or skip effect rotation
+                }
+                else
+                {
+                    dirToHit = dirToHit.normalized;
+                }
                 float angle = Mathf.Atan2(dirToHit.y, dirToHit.x) * Mathf.Rad2Deg;
                 Quaternion hitRotation = Quaternion.Euler(0, 0, angle);
                 Instantiate(hitEffectPrefab, hitPoint, hitRotation);

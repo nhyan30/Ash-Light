@@ -5866,7 +5866,7 @@ PrefabInstance:
     - target: {fileID: 5452049554591647480, guid: 56a34eafc5c7f3d4b82febe0863c3b72,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 6.69
+      value: 6.04
       objectReference: {fileID: 0}
     - target: {fileID: 5452049554591647480, guid: 56a34eafc5c7f3d4b82febe0863c3b72,
         type: 3}
@@ -8087,7 +8087,7 @@ Transform:
   m_GameObject: {fileID: 548172248}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 36.509, y: 12.374, z: 0}
+  m_LocalPosition: {x: 36.38, y: 12.374, z: 0}
   m_LocalScale: {x: 1.2, y: -1.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16921,7 +16921,7 @@ Transform:
   m_GameObject: {fileID: 802699683}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 33.27, y: 7.83, z: -20}
+  m_LocalPosition: {x: 33.1673, y: 7.83, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -16966,7 +16966,7 @@ BoxCollider2D:
     border: {x: 0.96999997, y: 1.09, z: 1.03, w: 0.53999996}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 4.99, y: 3.64}
-    newSize: {x: 5.68, y: 1.4}
+    newSize: {x: 5.4746394, y: 1.4}
     adaptiveTilingThreshold: 0.5
     drawMode: 2
     adaptiveTiling: 0
@@ -17019,10 +17019,10 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_Sprite: {fileID: 21300000, guid: eaef503d5d7fc47428c069f53e3993ed, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 1
   m_DrawMode: 2
-  m_Size: {x: 5.68, y: 1.4}
+  m_Size: {x: 5.4746394, y: 1.4}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -20089,7 +20089,7 @@ PrefabInstance:
     - target: {fileID: 5452049554591647480, guid: 56a34eafc5c7f3d4b82febe0863c3b72,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 9.54
+      value: 8.28
       objectReference: {fileID: 0}
     - target: {fileID: 5452049554591647480, guid: 56a34eafc5c7f3d4b82febe0863c3b72,
         type: 3}
@@ -20737,7 +20737,7 @@ Transform:
   m_GameObject: {fileID: 1023294323}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: -0.7071068, w: 0.7071068}
-  m_LocalPosition: {x: 20.51, y: -4.8649, z: -20}
+  m_LocalPosition: {x: 19.6172, y: -4.8649, z: -20}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20782,7 +20782,7 @@ BoxCollider2D:
     border: {x: 0.96999997, y: 1.09, z: 1.03, w: 0.53999996}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 4.99, y: 3.64}
-    newSize: {x: 8.360997, y: 3.64}
+    newSize: {x: 8.360997, y: 1.854439}
     adaptiveTilingThreshold: 0.5
     drawMode: 2
     adaptiveTiling: 0
@@ -20838,7 +20838,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 1
   m_DrawMode: 2
-  m_Size: {x: 8.360997, y: 3.64}
+  m_Size: {x: 8.360997, y: 1.854439}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -24716,7 +24716,7 @@ Transform:
   m_GameObject: {fileID: 1207762939}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
-  m_LocalPosition: {x: 153.87, y: 15.99, z: -10}
+  m_LocalPosition: {x: 155.26, y: 16.24, z: -10}
   m_LocalScale: {x: 1.2, y: 1.4, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24773,7 +24773,7 @@ BoxCollider2D:
     border: {x: 0, y: 0, z: 0, w: 0}
     pivot: {x: 0.5, y: 0.5}
     oldSize: {x: 1.8727273, y: 1.4218181}
-    newSize: {x: 14.94, y: 1.42}
+    newSize: {x: 16.871988, y: 1.42}
     adaptiveTilingThreshold: 0.5
     drawMode: 2
     adaptiveTiling: 0
@@ -24829,7 +24829,7 @@ SpriteRenderer:
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 2
-  m_Size: {x: 14.94, y: 1.42}
+  m_Size: {x: 16.871988, y: 1.42}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -37302,7 +37302,7 @@ PrefabInstance:
     - target: {fileID: 5452049554591647480, guid: 56a34eafc5c7f3d4b82febe0863c3b72,
         type: 3}
       propertyPath: m_LocalPosition.y
-      value: 12.190001
+      value: 10.53
       objectReference: {fileID: 0}
     - target: {fileID: 5452049554591647480, guid: 56a34eafc5c7f3d4b82febe0863c3b72,
         type: 3}
