@@ -15862,6 +15862,11 @@ PrefabInstance:
       propertyPath: m_Name
       value: switch
       objectReference: {fileID: 0}
+    - target: {fileID: 467615673257092098, guid: e4a8d49358b5d1547a1389a688e2064d,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 467615673257092156, guid: e4a8d49358b5d1547a1389a688e2064d,
         type: 3}
       propertyPath: m_Size.x
@@ -22234,6 +22239,11 @@ PrefabInstance:
         type: 3}
       propertyPath: m_Name
       value: obstacle
+      objectReference: {fileID: 0}
+    - target: {fileID: 7087655368421026988, guid: 6cb364eaba4076b42ad18691c0fadee8,
+        type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 7087655368421026991, guid: 6cb364eaba4076b42ad18691c0fadee8,
         type: 3}
