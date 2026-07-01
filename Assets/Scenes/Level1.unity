@@ -39573,36 +39573,6 @@ PrefabInstance:
       propertyPath: windWarningVFX
       value: 
       objectReference: {fileID: 198352935410879860}
-    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
-        type: 3}
-      propertyPath: jumpSFX
-      value: 
-      objectReference: {fileID: 8300000, guid: 2ec62d0c140e4774fb83fed3c7ca31cf, type: 3}
-    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
-        type: 3}
-      propertyPath: landSFX
-      value: 
-      objectReference: {fileID: 8300000, guid: 7266d4d26eef87b46bb4d7b5399ba1c2, type: 3}
-    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
-        type: 3}
-      propertyPath: attackSFX
-      value: 
-      objectReference: {fileID: 8300000, guid: 88f462cd99cf2364dbc9c46994c5768f, type: 3}
-    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
-        type: 3}
-      propertyPath: collectSFX
-      value: 
-      objectReference: {fileID: 8300000, guid: db953c94d5988fa43a7de65bd4bfaf2d, type: 3}
-    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
-        type: 3}
-      propertyPath: footstepSFX
-      value: 
-      objectReference: {fileID: 8300000, guid: 800558bd845a4c64c804c3a8d2cc58ea, type: 3}
-    - target: {fileID: 7481682442477445358, guid: 2870135477308304ea5324effce53a3f,
-        type: 3}
-      propertyPath: footstepInterval
-      value: 0.5
-      objectReference: {fileID: 0}
     - target: {fileID: 8330108626213870137, guid: 2870135477308304ea5324effce53a3f,
         type: 3}
       propertyPath: m_Name

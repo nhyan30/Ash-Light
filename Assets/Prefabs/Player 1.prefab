@@ -857,6 +857,11 @@ MonoBehaviour:
   hitStopDuration: 0.04
   shakeDuration: 0.1
   shakeMagnitude: 0.3
+  jumpSFX: {fileID: 8300000, guid: 2ec62d0c140e4774fb83fed3c7ca31cf, type: 3}
+  landSFX: {fileID: 8300000, guid: 7266d4d26eef87b46bb4d7b5399ba1c2, type: 3}
+  footstepSFX: {fileID: 8300000, guid: 800558bd845a4c64c804c3a8d2cc58ea, type: 3}
+  attackSFX: {fileID: 8300000, guid: 88f462cd99cf2364dbc9c46994c5768f, type: 3}
+  collectSFX: {fileID: 8300000, guid: db953c94d5988fa43a7de65bd4bfaf2d, type: 3}
   moveAction:
     m_Name: Move
     m_Type: 0

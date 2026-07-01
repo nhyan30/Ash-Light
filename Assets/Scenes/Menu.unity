@@ -384,11 +384,11 @@ MonoBehaviour:
   musicSource: {fileID: 441746757}
   sfxSource: {fileID: 441746756}
   footstepSource: {fileID: 441746758}
-  menuMusic: {fileID: 8300000, guid: 4d38551b1a7fc304581ed8c5c36254fc, type: 3}
-  level1Music: {fileID: 8300000, guid: 91ccfb8f540e7384ba9a4e13a36006d9, type: 3}
-  level2Music: {fileID: 8300000, guid: 91ccfb8f540e7384ba9a4e13a36006d9, type: 3}
-  bossMusic: {fileID: 8300000, guid: 54bf5152085137049a24a0c63860eca8, type: 3}
-  creditsMusic: {fileID: 8300000, guid: 0721792fbe6aee3468408b9342fd3af4, type: 3}
+  menuMusic: {fileID: 8300000, guid: db3c696b2b5a17b42b53d51119adce52, type: 3}
+  level1Music: {fileID: 8300000, guid: 4baa5d3bd2fdd994299aadc0bcb5c1e4, type: 3}
+  level2Music: {fileID: 8300000, guid: 9e9ab26f6a976fd48b849942ead987f1, type: 3}
+  bossMusic: {fileID: 8300000, guid: 4bc139e2cb3a43f409587afccd79555d, type: 3}
+  creditsMusic: {fileID: 8300000, guid: 9208c2e50804ea74fac7867429084346, type: 3}
   musicFadeDuration: 1.5
   duckedVolume: 0.3
   duckFadeSpeed: 2
@@ -405,7 +405,7 @@ AudioSource:
   m_audioClip: {fileID: 0}
   m_Resource: {fileID: 0}
   m_PlayOnAwake: 0
-  m_Volume: 1
+  m_Volume: 0.7
   m_Pitch: 1
   Loop: 0
   Mute: 0
