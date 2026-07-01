@@ -7,11 +7,16 @@ public class BossController : EnemyController
     [Header("Boss Settings")]
     public BossWall arenaWall; // The wall blocking the exit
     public Shrine shrine;
-    public float activationDistance = 10f;
-    public float attackDistance = 2.5f;
-    public float moveSpeed = 2f;
+    public float activationDistance = 7f;
+    public float attackDistance = 2.8f;
+    public float moveSpeed = 2.5f;
     public float attackCooldown = 2f;
-    public float attackDuration = 1.2f; // How long the attack animation lasts
+    // Timing
+    public float preAttackPause = 0.1f;      // Small pause before raising arm
+    public float attackDuration = 1.0f;      // Total animation length
+    public float recoveryTime = 0.35f;       // Time after slam before moving again
+
+    private int attackDirection;
     public float activationDelay = 1f; // How long to wait after activation before moving
 
     [Header("Colors")]
@@ -146,27 +151,51 @@ public class BossController : EnemyController
         _isAttacking = true;
         _lastAttackTime = Time.time;
 
-        // Stop moving during attack
-        _rigidbody.linearVelocity = new Vector2(0, _rigidbody.linearVelocity.y);
+        // Stop movement
+        _rigidbody.linearVelocity = Vector2.zero;
         _animator.SetBool("isWalking", false);
+
+        // Lock direction
+        attackDirection =
+            (_playerTransform.position.x > _transform.position.x) ? 1 : -1;
+
+        Vector3 scale = _transform.localScale;
+        scale.x = attackDirection;
+        _transform.localScale = scale;
+
+        // Small anticipation
+        yield return new WaitForSeconds(preAttackPause);
+
+        // Play attack animation
         _animator.SetTrigger("Attack");
 
-        // Wait for the wind-up animation (hand rising)
-        yield return new WaitForSeconds(0.1f);
+        // Wait until animation finishes
+        yield return new WaitForSeconds(attackDuration);
 
-        // Strike! Check for player hit exactly when the hand comes down
-        DealAttackDamage();
-
-        // Wait for the recovery animation (hand lowering)
-        yield return new WaitForSeconds(attackDuration * 0.5f);
+        // Recovery
+        yield return new WaitForSeconds(recoveryTime);
 
         _isAttacking = false;
+    }
+
+    public void AttackImpact()
+    {
+        DealAttackDamage();
+
+        // Optional camera shake
+        if (CameraShake.Instance != null)
+        {
+            CameraShake.Instance.Shake(0.12f, 0.2f);
+        }
+
+        // Optional impact particles
+        // Instantiate(slamDustPrefab, transform.position, Quaternion.identity);
     }
 
     private void DealAttackDamage()
     {
         // Direction the boss is facing
-        float facingX = _transform.localScale.x > 0 ? 1 : -1;
+        float facingX = attackDirection;
 
         // Create a hitbox 1.5 units in front of the boss
         Vector2 boxCenter = (Vector2)_transform.position + new Vector2(facingX * 1.5f, 0);
@@ -270,5 +299,17 @@ public class BossController : EnemyController
         }
 
         _spriteRenderer.color = targetColor;
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        float facing = attackDirection == 0 ? 1 : attackDirection;
+
+        Vector2 center =
+            (Vector2)transform.position +
+            Vector2.right * facing * 1.5f;
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireCube(center, new Vector2(4f, 4f));
     }
 }
