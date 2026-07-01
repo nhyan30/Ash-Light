@@ -475,6 +475,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   pauseMenu: {fileID: 2053409540}
   shadeDelay: 0.5
+  buttonClickSFX: {fileID: 8300000, guid: 37af5d526541c3b408fdbd9e0b612421, type: 3}
 --- !u!114 &236869901
 MonoBehaviour:
   m_ObjectHideFlags: 0

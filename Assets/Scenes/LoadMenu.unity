@@ -1208,6 +1208,7 @@ MonoBehaviour:
   - {fileID: 1693774097}
   - {fileID: 590474153}
   - {fileID: 325714388}
+  buttonClickSFX: {fileID: 8300000, guid: 37af5d526541c3b408fdbd9e0b612421, type: 3}
   unlockAllLevels: 1
 --- !u!114 &1389533070
 MonoBehaviour:

@@ -57,7 +57,6 @@ public class PlayerController : MonoBehaviour
 
     [Header("Interaction")]
     public Shrine nearbyShrine = null;
-    [Tooltip("Assign the Homing Particle prefab here to transfer charge to the shrine.")]
     public GameObject shrineTransferVFX;
 
 
@@ -70,7 +69,15 @@ public class PlayerController : MonoBehaviour
     public float shakeDuration = 0.1f;
     public float shakeMagnitude = 0.15f;
 
+    [Header("Audio SFX")]
+    public AudioClip jumpSFX;
+    public AudioClip landSFX;
+    public AudioClip footstepSFX;
+    public AudioClip attackSFX;
+    public AudioClip collectSFX;
+
     private bool _isGrounded;
+    private bool _wasGrounded; // For landing detection
     private bool _isClimb;
     private bool _isSprintable;
     private bool _isSprintReset;
@@ -146,11 +153,11 @@ public class PlayerController : MonoBehaviour
     private void Start()
     {
         _isInputEnabled = true; _isSprintReset = true; _isAttackable = true;
-        _animator = gameObject.GetComponent<Animator>();
-        _rigidbody = gameObject.GetComponent<Rigidbody2D>();
-        _transform = gameObject.GetComponent<Transform>();
-        _spriteRenderer = gameObject.GetComponent<SpriteRenderer>();
-        _boxCollider = gameObject.GetComponent<BoxCollider2D>();
+        _animator = GetComponent<Animator>();
+        _rigidbody = GetComponent<Rigidbody2D>();
+        _transform = GetComponent<Transform>();
+        _spriteRenderer = GetComponent<SpriteRenderer>();
+        _boxCollider = GetComponent<BoxCollider2D>();
         _cameraFollow = FindObjectOfType<CameraFollow>();
 
         UpdateLightBar();
@@ -249,10 +256,17 @@ public class PlayerController : MonoBehaviour
 
     private void updatePlayerState()
     {
+        _wasGrounded = _isGrounded; // Store previous frame state
         _isGrounded = checkGrounded();
         _animator.SetBool("IsGround", _isGrounded);
         float verticalVelocity = _rigidbody.linearVelocity.y;
         _animator.SetBool("IsDown", verticalVelocity < 0);
+
+        // Play landing sound
+        if (!_wasGrounded && _isGrounded)
+        {
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(landSFX);
+        }
 
         // If we are on a moving platform, we are grounded regardless of our Y velocity
         if (_isGrounded && (isOnMovingPlatform || Mathf.Abs(verticalVelocity) < 0.1f))
@@ -270,6 +284,11 @@ public class PlayerController : MonoBehaviour
         float horizontalMovement = moveInput.x * moveSpeed;
         Vector2 newVelocity; newVelocity.x = horizontalMovement; newVelocity.y = _rigidbody.linearVelocity.y;
         _rigidbody.linearVelocity = newVelocity;
+
+        // Footstep looping audio logic
+        bool isMoving = Mathf.Abs(moveInput.x) > 0.1f && _isGrounded;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlayFootsteps(footstepSFX, isMoving);
 
         if (!_isClimb)
         {
@@ -486,6 +505,7 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity; newVelocity.x = _rigidbody.linearVelocity.x; newVelocity.y = jumpSpeed;
         _rigidbody.linearVelocity = newVelocity; _animator.SetBool("IsJump", true); jumpLeft -= 1;
         _animator.SetTrigger("IsJumpFirst");
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(jumpSFX);
     }
 
     /* ── COMMENTED OUT: Climb Jump Logic ──
@@ -539,7 +559,15 @@ public class PlayerController : MonoBehaviour
     private void attackDown() { _animator.SetTrigger("IsAttackDown"); attackDownEffect.SetActive(true); Vector2 detectDirection; detectDirection.x = 0; detectDirection.y = -1; StartCoroutine(attackCoroutine(attackDownEffect, _attackEffectLifeTime, attackInterval, detectDirection, attackDownRecoil)); }
     */
 
-    private void attackForward() { _animator.SetTrigger("IsAttack"); attackForwardEffect.SetActive(true); Vector2 detectDirection; detectDirection.x = -transform.localScale.x; detectDirection.y = 0; Vector2 recoil; recoil.x = transform.localScale.x > 0 ? -attackForwardRecoil.x : attackForwardRecoil.x; recoil.y = attackForwardRecoil.y; StartCoroutine(attackCoroutine(attackForwardEffect, _attackEffectLifeTime, attackInterval, detectDirection, recoil)); }
+    private void attackForward()
+    {
+        _animator.SetTrigger("IsAttack");
+        attackForwardEffect.SetActive(true);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(attackSFX);
+        Vector2 detectDirection; detectDirection.x = -transform.localScale.x; detectDirection.y = 0;
+        Vector2 recoil; recoil.x = transform.localScale.x > 0 ? -attackForwardRecoil.x : attackForwardRecoil.x; recoil.y = attackForwardRecoil.y;
+        StartCoroutine(attackCoroutine(attackForwardEffect, _attackEffectLifeTime, attackInterval, detectDirection, recoil));
+    }
 
     private IEnumerator attackCoroutine(GameObject attackEffect, float effectDelay, float attackInterval, Vector2 detectDirection, Vector2 attackRecoil)
     {
@@ -650,6 +678,7 @@ public class PlayerController : MonoBehaviour
     public void CollectFood()
     {
         foodCount++;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(collectSFX);
         HealthDisplay hd = FindObjectOfType<HealthDisplay>();
         if (hd != null) hd.ShowFoodGain();
     }
@@ -657,6 +686,7 @@ public class PlayerController : MonoBehaviour
     public void CollectRedPowder()
     {
         redPowderCount++;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(collectSFX);
         HealthDisplay hd = FindObjectOfType<HealthDisplay>();
         if (hd != null) hd.ShowRedPowderGain();
     }

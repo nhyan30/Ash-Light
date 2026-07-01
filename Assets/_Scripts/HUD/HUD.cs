@@ -9,6 +9,9 @@ public class HUD : MonoBehaviour
     public GameObject pauseMenu;
     public float shadeDelay;
 
+    [Header("Audio")]
+    public AudioClip buttonClickSFX;
+
     private InputAction pauseAction;
 
     private void Start()
@@ -49,12 +52,14 @@ public class HUD : MonoBehaviour
 
     public void resumeGame()
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(buttonClickSFX);
         pauseMenu.SetActive(!pauseMenu.activeSelf);
         Time.timeScale = pauseMenu.activeSelf ? 0 : 1;
     }
 
     public void loadMenu()
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(buttonClickSFX);
         Time.timeScale = 1;
         SceneManager.LoadScene("Menu");
     }

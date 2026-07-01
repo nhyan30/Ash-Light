@@ -4,27 +4,28 @@ using UnityEngine.SceneManagement;
 
 public class LoadMenu : MonoBehaviour
 {
-    string start="Level1";
+    string start = "Level1";
     static int level;
-    public TextMeshProUGUI[] levelText=new TextMeshProUGUI[3];
-    int[] levels=new int[3];
+    public TextMeshProUGUI[] levelText = new TextMeshProUGUI[3];
+    int[] levels = new int[3];
+
+    [Header("Audio")]
+    public AudioClip buttonClickSFX;
 
     [Header("Debug")]
     [SerializeField] private bool unlockAllLevels = true;
+
     void Awake()
     {
-        // Make all levels interactable (Debug)
         if (unlockAllLevels)
         {
             for (int i = 0; i < levels.Length; i++)
             {
                 levels[i] = 1;
             }
-
             return;
         }
 
-        // Original code below
         for (int i = 0; i <= 2; ++i)
         {
             levels[i] = 1;
@@ -67,20 +68,23 @@ public class LoadMenu : MonoBehaviour
 
     public void clickLevelButton1()
     {
-        start="Level1";
-        if(levels[0]==1) Load();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(buttonClickSFX);
+        start = "Level1";
+        if (levels[0] == 1) Load();
     }
 
     public void clickLevelButton2()
     {
-        start="Level2";
-        if(levels[1]==1) Load();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(buttonClickSFX);
+        start = "Level2";
+        if (levels[1] == 1) Load();
     }
 
     public void clickLevelButton3()
     {
-        start="BossLevel";
-        if(levels[2]==1) Load();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(buttonClickSFX);
+        start = "BossLevel";
+        if (levels[2] == 1) Load();
     }
 
     public void Load()
@@ -90,51 +94,52 @@ public class LoadMenu : MonoBehaviour
 
     public void clickReturnButton()
     {
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(buttonClickSFX);
         SceneManager.LoadScene("Menu");
     }
 
     public int stringToIntInPostive(string num)
     {
-        int temp=0;
+        int temp = 0;
         char[] temp2;
-        temp2=num.ToCharArray(0,num.Length);
-        for(int i=num.Length-1;i>=0;--i)
+        temp2 = num.ToCharArray(0, num.Length);
+        for (int i = num.Length - 1; i >= 0; --i)
         {
-            temp*=10;
-            switch(temp2[i]){
+            temp *= 10;
+            switch (temp2[i])
+            {
                 case '0':
-                    temp+=0;
+                    temp += 0;
                     break;
                 case '1':
-                    temp+=1;
+                    temp += 1;
                     break;
                 case '2':
-                    temp+=2;
+                    temp += 2;
                     break;
                 case '3':
-                    temp+=3;
+                    temp += 3;
                     break;
                 case '4':
-                    temp+=4;
+                    temp += 4;
                     break;
                 case '5':
-                    temp+=5;
+                    temp += 5;
                     break;
                 case '6':
-                    temp+=6;
+                    temp += 6;
                     break;
                 case '7':
-                    temp+=7;
+                    temp += 7;
                     break;
                 case '8':
-                    temp+=8;
+                    temp += 8;
                     break;
                 case '9':
-                    temp+=9;
+                    temp += 9;
                     break;
             }
         }
         return temp;
     }
-
 }

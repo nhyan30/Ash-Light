@@ -10,13 +10,10 @@ public class Shrine : MonoBehaviour
     public float interactRadius = 2f;
 
     [Header("Visuals")]
-    [Tooltip("Shown when shrine has not yet been approached (e.g. dim statue).")]
     public GameObject inactiveVisual;
-    [Tooltip("Shown when shrine is active (e.g. statue + fire particles).")]
     public GameObject activeVisual;
 
     [Header("Boss Level Settings")]
-    [Tooltip("If true, the shrine will remain visually inactive until the homing particles ignite it.")]
     public bool waitForParticlesToActivate = false;
 
     [Header("Dialogue")]
@@ -72,9 +69,17 @@ public class Shrine : MonoBehaviour
             _playerInRange = inRange;
 
             if (inRange)
+            {
                 _playerController.nearbyShrine = this;
+                // Lower music volume when approaching the shrine
+                if (AudioManager.Instance != null) AudioManager.Instance.DuckMusic(true);
+            }
             else if (_playerController.nearbyShrine == this)
+            {
                 _playerController.nearbyShrine = null;
+                // Restore music volume when walking away
+                if (AudioManager.Instance != null) AudioManager.Instance.DuckMusic(false);
+            }
 
             UpdatePromptUI(inRange);
         }
@@ -83,7 +88,6 @@ public class Shrine : MonoBehaviour
     public void ActivateShrine()
     {
         _isActive = true;
-
         if (!waitForParticlesToActivate)
         {
             IgniteVisuals();
@@ -140,10 +144,6 @@ public class Shrine : MonoBehaviour
 
     public void Interact()
     {
-        // Removed the CanInteract check here because StartActivationSequence already sets _triggered to true.
-        // The PlayerController already verifies CanInteract() before starting the sequence.
-
-        // Hide the prompt immediately upon interaction
         UpdatePromptUI(false);
 
         if (DialogueManager.Instance != null && dialogueLines != null && dialogueLines.Length > 0)
