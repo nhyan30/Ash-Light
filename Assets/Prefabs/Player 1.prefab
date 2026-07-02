@@ -122,6 +122,8 @@ MonoBehaviour:
   maxTimeBetweenDarkness: 40
   windWarningVFX: {fileID: 0}
   warningDuration: 0.8
+  warningWindSFX: {fileID: 8300000, guid: 656ac6bc52f3be34ab65ff2768afba53, type: 3}
+  lightRestoreSFX: {fileID: 8300000, guid: 47e3340fe25f3224ab4ce4b7e0b653d6, type: 3}
   darknessDamageInterval: 10
   darknessDamageAmount: 1
 --- !u!1 &2042620731867766183
@@ -862,6 +864,9 @@ MonoBehaviour:
   footstepSFX: {fileID: 8300000, guid: 800558bd845a4c64c804c3a8d2cc58ea, type: 3}
   attackSFX: {fileID: 8300000, guid: 88f462cd99cf2364dbc9c46994c5768f, type: 3}
   collectSFX: {fileID: 8300000, guid: db953c94d5988fa43a7de65bd4bfaf2d, type: 3}
+  hurtSFX: {fileID: 8300000, guid: f85f21bb72271f5408ae09dc30333281, type: 3}
+  hitEnemySFX: {fileID: 8300000, guid: 38538f0d8a4f38742b90172c957c1968, type: 3}
+  lightPowerSFX: {fileID: 8300000, guid: 523f583e1f4964846a481c2b491ef702, type: 3}
   moveAction:
     m_Name: Move
     m_Type: 0

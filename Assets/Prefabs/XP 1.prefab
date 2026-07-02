@@ -4910,3 +4910,4 @@ MonoBehaviour:
   acceleration: 8
   steerStrength: 3
   catchDistance: 0.4
+  soulCollectedSFX: {fileID: 8300000, guid: db953c94d5988fa43a7de65bd4bfaf2d, type: 3}

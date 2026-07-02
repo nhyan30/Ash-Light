@@ -28,6 +28,10 @@ public class WorldLightController : MonoBehaviour
     public ParticleSystem windWarningVFX;
     public float warningDuration = 1.5f;
 
+    [Header("Audio SFX")]
+    public AudioClip warningWindSFX;
+    public AudioClip lightRestoreSFX;
+
     [Header("Darkness Damage")]
     [Tooltip("How many seconds between each damage tick while in darkness.")]
     public float darknessDamageInterval = 10f;
@@ -49,7 +53,6 @@ public class WorldLightController : MonoBehaviour
         directionalLight.intensity = baseIntensity;
         if (spotLight != null) spotLight.range = baseSpotRange;
 
-        // Only start the darkness cycle if enabled
         if (enableDarknessSystem)
         {
             StartCoroutine(DarknessCycleCoroutine());
@@ -63,13 +66,11 @@ public class WorldLightController : MonoBehaviour
 
         yield return StartCoroutine(WarningWindCoroutine());
 
-        // Darkness hits
         directionalLight.intensity = darkIntensity;
         if (spotLight != null) spotLight.range = darkSpotRange;
 
         _isDark = true;
 
-        // Start damaging the player
         if (_damageCoroutine == null)
             _damageCoroutine = StartCoroutine(DarknessDamageCoroutine());
 
@@ -82,6 +83,7 @@ public class WorldLightController : MonoBehaviour
     private IEnumerator WarningWindCoroutine()
     {
         if (windWarningVFX != null) windWarningVFX.Play();
+        AudioManager.Instance.PlaySFX(warningWindSFX);
 
         float elapsed = 0f;
         float halfDur = warningDuration * 0.5f;
@@ -106,6 +108,8 @@ public class WorldLightController : MonoBehaviour
 
         if (_damageCoroutine != null) _damageCoroutine = null;
 
+        AudioManager.Instance.PlaySFX(lightRestoreSFX);
+
         StartCoroutine(RestoreLightCoroutine());
     }
 
@@ -124,7 +128,6 @@ public class WorldLightController : MonoBehaviour
             yield return null;
         }
 
-        // Only restart the cycle if the system is enabled
         if (enableDarknessSystem)
         {
             StartCoroutine(DarknessCycleCoroutine());
@@ -133,7 +136,6 @@ public class WorldLightController : MonoBehaviour
 
     private IEnumerator DarknessDamageCoroutine()
     {
-        // Wait a moment before the first damage tick so it's not instant
         yield return new WaitForSeconds(darknessDamageInterval);
 
         while (_isDark)

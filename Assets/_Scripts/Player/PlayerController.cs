@@ -75,6 +75,9 @@ public class PlayerController : MonoBehaviour
     public AudioClip footstepSFX;
     public AudioClip attackSFX;
     public AudioClip collectSFX;
+    public AudioClip hurtSFX; // Damage taken
+    public AudioClip hitEnemySFX; // Dealing damage
+    public AudioClip lightPowerSFX; // Using light
 
     private bool _isGrounded;
     private bool _wasGrounded; // For landing detection
@@ -237,6 +240,7 @@ public class PlayerController : MonoBehaviour
         _rigidbody.AddForce(newForce, ForceMode2D.Impulse);
 
         _isInputEnabled = false;
+        AudioManager.Instance.PlaySFX(hurtSFX);
         StartCoroutine(recoverFromHurtCoroutine());
     }
 
@@ -265,7 +269,7 @@ public class PlayerController : MonoBehaviour
         // Play landing sound
         if (!_wasGrounded && _isGrounded)
         {
-            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(landSFX);
+            AudioManager.Instance.PlaySFX(landSFX);
         }
 
         // If we are on a moving platform, we are grounded regardless of our Y velocity
@@ -287,8 +291,7 @@ public class PlayerController : MonoBehaviour
 
         // Footstep looping audio logic
         bool isMoving = Mathf.Abs(moveInput.x) > 0.1f && _isGrounded;
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.PlayFootsteps(footstepSFX, isMoving);
+        AudioManager.Instance.PlayFootsteps(footstepSFX, isMoving);
 
         if (!_isClimb)
         {
@@ -505,7 +508,8 @@ public class PlayerController : MonoBehaviour
         Vector2 newVelocity; newVelocity.x = _rigidbody.linearVelocity.x; newVelocity.y = jumpSpeed;
         _rigidbody.linearVelocity = newVelocity; _animator.SetBool("IsJump", true); jumpLeft -= 1;
         _animator.SetTrigger("IsJumpFirst");
-        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(jumpSFX);
+        AudioManager.Instance.PlaySFX(jumpSFX);
+        AudioManager.Instance.PlayFootsteps(footstepSFX, false);
     }
 
     /* ── COMMENTED OUT: Climb Jump Logic ──
@@ -563,7 +567,7 @@ public class PlayerController : MonoBehaviour
     {
         _animator.SetTrigger("IsAttack");
         attackForwardEffect.SetActive(true);
-        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(attackSFX);
+        AudioManager.Instance.PlaySFX(attackSFX);
         Vector2 detectDirection; detectDirection.x = -transform.localScale.x; detectDirection.y = 0;
         Vector2 recoil; recoil.x = transform.localScale.x > 0 ? -attackForwardRecoil.x : attackForwardRecoil.x; recoil.y = attackForwardRecoil.y;
         StartCoroutine(attackCoroutine(attackForwardEffect, _attackEffectLifeTime, attackInterval, detectDirection, recoil));
@@ -585,7 +589,6 @@ public class PlayerController : MonoBehaviour
                (layerName == "Enemy" || layerName == "Wall"))
             {
                 Vector2 hitPoint = hitRec.point;
-                //Vector2 dirToHit = (hitPoint - origin).normalized;
                 Vector2 dirToHit = hitPoint - origin;
 
                 if (dirToHit.sqrMagnitude < 0.0001f)
@@ -623,6 +626,8 @@ public class PlayerController : MonoBehaviour
                 {
                     CameraShake.Instance.Shake(shakeDuration, shakeMagnitude);
                 }
+                // Play hit enemy SFX
+                AudioManager.Instance.PlaySFX(hitEnemySFX);
             }
         }
 
@@ -708,6 +713,7 @@ public class PlayerController : MonoBehaviour
 
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
         if (worldLight != null) worldLight.ResetLight();
+        AudioManager.Instance.PlaySFX(lightPowerSFX);
 
         StartCoroutine(LightCooldownCoroutine());
     }
@@ -720,12 +726,11 @@ public class PlayerController : MonoBehaviour
 
         WorldLightController worldLight = FindObjectOfType<WorldLightController>();
         if (worldLight != null) worldLight.ResetLight();
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(lightPowerSFX);
 
-        if (nearbyShrine != null)
-        {
-            if (DialogueManager.Instance != null) DialogueManager.Instance.StartDialogue(nearbyShrine.dialogueLines);
-            //nearbyShrine.HideInteractText();
-        }
+        if (nearbyShrine != null && DialogueManager.Instance != null)
+            DialogueManager.Instance.StartDialogue(nearbyShrine.dialogueLines);
+
         StartCoroutine(LightCooldownCoroutine());
     }
 

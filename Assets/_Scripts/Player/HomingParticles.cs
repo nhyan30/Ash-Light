@@ -10,6 +10,9 @@ public class HomingParticles : MonoBehaviour
     public float steerStrength = 8f;
     public float catchDistance = 0.4f;
 
+    [Header("Audio")]
+    public AudioClip soulCollectedSFX;
+
     private ParticleSystem _ps;
     private ParticleSystem.Particle[] _particles;
     private float[] _particleSpeeds;
@@ -19,20 +22,12 @@ public class HomingParticles : MonoBehaviour
     {
         _ps = GetComponent<ParticleSystem>();
 
-        //// Override lifetime so they never die until they hit the target
-        //var main = _ps.main;
-        //main.startLifetime = Mathf.Infinity;
-
         _particles = new ParticleSystem.Particle[_ps.main.maxParticles];
         _particleSpeeds = new float[_ps.main.maxParticles];
 
-
-        // Initialize all particle speeds to start speed
         for (int i = 0; i < _particleSpeeds.Length; i++)
             _particleSpeeds[i] = startSpeed;
 
-
-        // Auto-destroy after the system finishes playing
         Destroy(gameObject, _ps.main.duration + 1f);
     }
 
@@ -52,27 +47,25 @@ public class HomingParticles : MonoBehaviour
 
             if (dist < catchDistance)
             {
-                // Particle reached the axe, kill it
                 _particles[i].remainingLifetime = -1f;
             }
             else
             {
-                // Accelerate the particle over time (progressive speed)
                 _particleSpeeds[i] = Mathf.Min(_particleSpeeds[i] + acceleration * Time.deltaTime, maxSpeed);
 
                 Vector3 directionToTarget = (target.position - _particles[i].position).normalized;
                 Vector3 desiredVelocity = directionToTarget * _particleSpeeds[i];
 
-                // Smoothly steer the particle towards the target
                 _particles[i].velocity = Vector3.Lerp(_particles[i].velocity, desiredVelocity, Time.deltaTime * steerStrength);
             }
         }
 
         _ps.SetParticles(_particles, _numParticlesAlive);
 
-        // If all particles have been caught/removed, destroy the system
         if (_ps.particleCount == 0)
         {
+            // Play the sound of the soul being absorbed before destroying
+            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(soulCollectedSFX);
             Destroy(gameObject);
         }
     }
