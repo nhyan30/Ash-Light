@@ -1295,6 +1295,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 940544233754711998, guid: 12416a30aa90c734cacf2a7c68cc8623,
         type: 3}
+      propertyPath: shrineIgniteSFX
+      value: 
+      objectReference: {fileID: 8300000, guid: b81242ab231a75540b9d6ba6cf0b256b, type: 3}
+    - target: {fileID: 940544233754711998, guid: 12416a30aa90c734cacf2a7c68cc8623,
+        type: 3}
       propertyPath: waitForParticlesToActivate
       value: 1
       objectReference: {fileID: 0}

@@ -16,6 +16,9 @@ public class Shrine : MonoBehaviour
     [Header("Boss Level Settings")]
     public bool waitForParticlesToActivate = false;
 
+    [Header("Audio SFX")]
+    public AudioClip shrineIgniteSFX; // Sound played when the shrine lights up
+
     [Header("Dialogue")]
     public DialogueLine[] dialogueLines;
     public string creditsSceneName = "Credits";
@@ -71,13 +74,11 @@ public class Shrine : MonoBehaviour
             if (inRange)
             {
                 _playerController.nearbyShrine = this;
-                // Lower music volume when approaching the shrine
                 if (AudioManager.Instance != null) AudioManager.Instance.DuckMusic(true);
             }
             else if (_playerController.nearbyShrine == this)
             {
                 _playerController.nearbyShrine = null;
-                // Restore music volume when walking away
                 if (AudioManager.Instance != null) AudioManager.Instance.DuckMusic(false);
             }
 
@@ -98,6 +99,10 @@ public class Shrine : MonoBehaviour
     {
         if (inactiveVisual != null) inactiveVisual.SetActive(false);
         if (activeVisual != null) activeVisual.SetActive(true);
+
+        // Play the ignition sound effect
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(shrineIgniteSFX);
     }
 
     private void DeactivateShrine()

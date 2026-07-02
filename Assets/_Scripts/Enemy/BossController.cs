@@ -199,7 +199,7 @@ public class BossController : EnemyController
 
         // Create a hitbox 1.5 units in front of the boss
         Vector2 boxCenter = (Vector2)_transform.position + new Vector2(facingX * 1.5f, 0);
-        Vector2 boxSize = new Vector2(4f, 4f);
+        Vector2 boxSize = new Vector2(6f, 4f);
 
         // Check if the player is inside this hitbox
         Collider2D hit = Physics2D.OverlapBox(boxCenter, boxSize, 0, LayerMask.GetMask("Player"));
