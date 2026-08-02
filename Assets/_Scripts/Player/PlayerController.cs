@@ -3,7 +3,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-//using Unity.UI.Shaders.Sample;
 
 public class PlayerController : MonoBehaviour
 {
@@ -134,7 +133,9 @@ public class PlayerController : MonoBehaviour
         interactAction = new InputAction("Interact", binding: "<Keyboard>/u");
         interactAction.AddBinding("<Gamepad>/buttonNorth");
         useFoodAction = new InputAction("UseFood", binding: "<Keyboard>/i");
+        useFoodAction.AddBinding("<Gamepad>/rightShoulder"); // R1
         useRedPowderAction = new InputAction("UseRedPowder", binding: "<Keyboard>/o");
+        useRedPowderAction.AddBinding("<Gamepad>/leftShoulder"); // L1
     }
 
     private void Awake() { SetupInput(); }

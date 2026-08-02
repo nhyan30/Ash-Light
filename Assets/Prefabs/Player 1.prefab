@@ -124,7 +124,7 @@ MonoBehaviour:
   warningDuration: 0.8
   warningWindSFX: {fileID: 8300000, guid: 656ac6bc52f3be34ab65ff2768afba53, type: 3}
   lightRestoreSFX: {fileID: 8300000, guid: 47e3340fe25f3224ab4ce4b7e0b653d6, type: 3}
-  darknessDamageInterval: 10
+  darknessDamageInterval: 3.5
   darknessDamageAmount: 1
 --- !u!1 &2042620731867766183
 GameObject:

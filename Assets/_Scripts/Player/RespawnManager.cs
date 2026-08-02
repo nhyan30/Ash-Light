@@ -58,7 +58,15 @@ public class RespawnManager : MonoBehaviour
         }
 
         PlayerController player = GlobalController.Instance.player.GetComponent<PlayerController>();
-        player.Respawn(_checkpointPosition, _preDeathHealth, _preDeathCharge);
+
+        // If the player died with less than 2 health, give them 2 health on respawn
+        int respawnHealth = _preDeathHealth;
+        if (respawnHealth < 2)
+        {
+            respawnHealth = 2;
+        }
+
+        player.Respawn(_checkpointPosition, respawnHealth, _preDeathCharge);
 
         // ── NEW: reset all unstable platforms so the player can try again ──
         ResetAllUnstablePlatforms();

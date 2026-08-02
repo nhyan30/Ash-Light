@@ -23,6 +23,8 @@ public class WorldLightController : MonoBehaviour
     [Header("Timing")]
     public float minTimeBetweenDarkness = 15f;
     public float maxTimeBetweenDarkness = 40f;
+    [Tooltip("How many seconds the darkness stays before automatically clearing.")]
+    public float maxDarknessDuration = 30f;
 
     [Header("Warning Effect (Wind System)")]
     public ParticleSystem windWarningVFX;
@@ -74,16 +76,25 @@ public class WorldLightController : MonoBehaviour
         if (_damageCoroutine == null)
             _damageCoroutine = StartCoroutine(DarknessDamageCoroutine());
 
-        while (_isDark)
+        float darkTimer = 0f;
+        // Wait for either the player to clear it, or the max duration to expire
+        while (_isDark && darkTimer < maxDarknessDuration)
         {
+            darkTimer += Time.deltaTime;
             yield return null;
+        }
+
+        // If it is still dark after the timer, auto-clear it
+        if (_isDark)
+        {
+            ResetLight();
         }
     }
 
     private IEnumerator WarningWindCoroutine()
     {
         if (windWarningVFX != null) windWarningVFX.Play();
-        AudioManager.Instance.PlaySFX(warningWindSFX);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(warningWindSFX);
 
         float elapsed = 0f;
         float halfDur = warningDuration * 0.5f;
@@ -108,7 +119,7 @@ public class WorldLightController : MonoBehaviour
 
         if (_damageCoroutine != null) _damageCoroutine = null;
 
-        AudioManager.Instance.PlaySFX(lightRestoreSFX);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(lightRestoreSFX);
 
         StartCoroutine(RestoreLightCoroutine());
     }
